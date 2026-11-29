@@ -4,3 +4,5 @@ exclude:
   - ANLEITUNG.md
   - .gitignore
   - .gitattributes
+  - firestore.rules
+  - firebase/VERSION.txt

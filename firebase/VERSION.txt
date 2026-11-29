@@ -1,0 +1,3 @@
+Firebase JS SDK 13.3.0, von https://www.gstatic.com/firebasejs/13.3.0/ (firebase-app/-auth/-firestore.js).
+Einzige Änderung: Import von firebase-app.js auf relativen Pfad "./firebase-app.js" umgestellt,
+damit alles offline aus dem Service-Worker-Cache läuft.

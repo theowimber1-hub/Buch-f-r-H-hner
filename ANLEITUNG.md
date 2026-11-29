@@ -1,7 +1,9 @@
 # Hühnerbuch: Anleitung
 
-Die App läuft auf Papas Handy komplett offline, und **alle Daten bleiben nur auf seinem Handy**.
-Es braucht keinen PC, keinen Server und keine Verbindung zu Claude.
+Die App läuft auf dem Handy auch offline. Mit einem **Konto** teilen sich mehrere Handys
+(z. B. Papa und Oma) ein Hühnerbuch: Was einer einträgt, sieht der andere. Jeder hat sein eigenes Konto
+und meldet sich **nur einmal** an. Die Daten liegen gesichert bei Google Firebase (Rechenzentrum Frankfurt).
+Es braucht keinen PC und keine Verbindung zu Claude.
 
 Alles liegt in **einem** GitHub-Repository: `theowimber1-hub/Buch-f-r-H-hner`.
 Die Adresse der App ist <https://theowimber1-hub.github.io/Buch-f-r-H-hner/>.
@@ -21,7 +23,31 @@ Umschalten: Auf GitHub im Repository **Settings** → ganz unten **Danger Zone**
 **Change visibility**. Nach dem Zurückstellen auf öffentlich unter **Settings → Pages** prüfen,
 ob `main` / `/ (root)` eingestellt ist, sonst neu einschalten und **Save** klicken.
 
-> Öffentlich ist nur der App-Code und diese Anleitung. Papas Eier-Daten landen nie im Internet.
+> Öffentlich ist nur der App-Code und diese Anleitung. Die Eier-Daten sind davon getrennt und nur für
+> angemeldete Mitglieder des Hühnerbuchs sichtbar.
+
+---
+
+## Einmalig: Konten einrichten (Papa + Oma)
+**Vorher:** Bei Papa unter **Stall → Backup teilen** ein Backup an dich schicken (Sicherheit).
+
+**Papa:**
+1. App **zweimal mit Internet** öffnen. Beim zweiten Mal erscheint *„Neu: Hühnerbuch auf mehreren Handys“*.
+2. **Konto erstellen**: seine E-Mail-Adresse und ein neues Passwort (zweimal). Aufschreiben!
+3. Seine bisherigen Einträge werden automatisch übernommen. Kurz prüfen, ob alles da ist.
+4. **Stall → Gemeinsam nutzen → Jemanden einladen** → per WhatsApp an Oma schicken.
+
+**Oma:**
+1. In WhatsApp auf den Link tippen. Öffnet er sich in WhatsApp selbst: **⋮ → In Chrome öffnen**.
+2. *„Du bist eingeladen!“* → **Konto erstellen** mit **ihrer** E-Mail-Adresse und einem eigenen Passwort.
+3. Danach sieht sie alle Eier. Jetzt noch **⋮ → App installieren** (Symbol auf den Startbildschirm).
+4. Test: Oma trägt ein Ei ein → bei Papa taucht es nach ein paar Sekunden auf.
+
+Der Link gilt **7 Tage** und nur **für eine Person**. Für weitere Personen einfach einen neuen Link erstellen.
+Wer das Hühnerbuch angelegt hat (Papa), kann unter **Stall → Gemeinsam nutzen** jemanden wieder **entfernen**.
+
+**Passwort vergessen?** Im Anmeldefenster auf *„Ich habe schon ein Konto“* → *„Passwort vergessen?“*.
+Google schickt dann eine E-Mail zum Zurücksetzen.
 
 ---
 
@@ -36,15 +62,14 @@ ob `main` / `/ (root)` eingestellt ist, sonst neu einschalten und **Save** klick
 ---
 
 ## Neues Handy, App gelöscht oder Chrome-Daten gelöscht
-1. Vorher (wenn möglich) unter **Stall → Backup teilen** ein Backup verschicken.
-2. Repository auf **öffentlich** stellen (falls es privat ist).
-3. Die Adresse in **Chrome** öffnen (z. B. per WhatsApp schicken; öffnet sich die Seite in
+1. Repository auf **öffentlich** stellen (falls es privat ist).
+2. Die Adresse in **Chrome** öffnen (z. B. per WhatsApp schicken; öffnet sich die Seite in
    WhatsApps eigenem Fenster, über **⋮ → In Chrome öffnen** wechseln. Nur Chrome kann „App installieren“).
-4. Menü **⋮** (oben rechts) → **App installieren** bzw. **Zum Startbildschirm hinzufügen**.
-5. Die App über das **Hühnerbuch-Symbol** öffnen, dann **Stall → Backup wiederherstellen** und die
-   Backup-Datei auswählen.
-6. Zum Testen den **Flugmodus** einschalten und die App öffnen. Sie läuft trotzdem.
-7. Erst dann (wenn gewünscht) wieder auf **privat** stellen.
+3. Menü **⋮** (oben rechts) → **App installieren** bzw. **Zum Startbildschirm hinzufügen**.
+4. Die App über das **Hühnerbuch-Symbol** öffnen → **Ich habe schon ein Konto** → mit E-Mail und Passwort
+   anmelden. Alle Daten sind sofort wieder da. (Ohne Konto: **Stall → Backup wiederherstellen**.)
+5. Zum Testen den **Flugmodus** einschalten und die App öffnen. Sie läuft trotzdem.
+6. Erst dann (wenn gewünscht) wieder auf **privat** stellen.
 
 Immer über das Symbol öffnen, nicht über den Link in Chrome. Beides teilt sich dieselben Daten,
 aber das Symbol fühlt sich wie eine richtige App an.
@@ -60,7 +85,7 @@ aber das Symbol fühlt sich wie eine richtige App an.
 - **Statistik:** Eier pro Jahr und Monat, Ø pro Tag, Legeleistung in %, bester Tag,
   Verteilung der Eierfarben und Eier pro Henne und Jahr.
 - **Stall:** Brutkalender, Name, Anzahl Hennen (gilt ab dem Tag der Änderung),
-  Datensicherung, Export als Tabelle für Excel.
+  **Gemeinsam nutzen** (wer dabei ist, einladen, entfernen, Abmelden), Datensicherung, Export als Tabelle für Excel.
 - **Brutkalender:** Unter *Stall → Neue Brut eintragen* gibt man Glucke, Anzahl Eier und
   Brutbeginn an. Die App zählt die 21 Tage mit und zeigt die Termine zum Schieren
   (Tag 7 und 18) sowie den Schlupf. Solange eine Brut läuft, steht oben beim Eintragen
@@ -71,14 +96,15 @@ aber das Symbol fühlt sich wie eine richtige App an.
   mit − wieder weg. Tipp: Den Eintrag kann man aus dem Menü auch direkt als eigenes
   Symbol auf den Startbildschirm ziehen.
 
-## Wichtig: Datensicherung
-Die Daten liegen nur im Speicher von Chrome auf dem Handy. Sie gehen verloren, wenn
-- in Chrome die **Website-Daten gelöscht** werden,
-- das Handy zurückgesetzt oder gewechselt wird.
+## Datensicherung
+**Mit Konto** sind die Daten im Konto gesichert: Neues Handy oder gelöschte Chrome-Daten sind kein Problem,
+einfach neu anmelden. Ein Backup als Datei (**Stall → Backup teilen**) schadet trotzdem nicht.
 
-Deshalb ab und zu unter **Stall → Backup teilen** ein Backup per WhatsApp oder Mail an sich
-selbst schicken. Die App erinnert daran, wenn das letzte Backup länger als 30 Tage her ist.
-Wiederherstellen geht über **Stall → Backup wiederherstellen**, auch auf einem neuen Handy.
+**Ohne Konto** liegen die Daten nur im Speicher von Chrome auf dem Handy und gehen verloren, wenn
+Website-Daten gelöscht werden oder das Handy gewechselt wird. Dann ab und zu ein Backup verschicken;
+die App erinnert daran nach 30 Tagen. Wiederherstellen über **Stall → Backup wiederherstellen**.
+
+⚠️ **„Alle Daten löschen“** und **„Backup wiederherstellen“** wirken mit Konto auf **allen** Handys im Hühnerbuch.
 
 ## Kleine Anpassungen
 Den Begrüßungstext ändert man ganz oben im `<script>`-Teil von `index.html`

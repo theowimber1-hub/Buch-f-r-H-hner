@@ -2,8 +2,9 @@
 
 Eier-Tagebuch, das Papa (hält Sundheimer Hühner) zum Geburtstag bekommen hat – die Überraschung
 hat geklappt, die App ist bei ihm im Einsatz. Eine Progressive Web App (PWA), die einmal über eine
-Internetadresse installiert wird und danach komplett offline auf seinem Android-Handy läuft.
-Alle Daten bleiben auf dem Handy.
+Internetadresse installiert wird und danach offline auf dem Android-Handy läuft.
+Seit Version 5 (sw.js `huehnerbuch-v5`) gibt es Konten: Mehrere Handys (Papa, Oma …) teilen sich ein
+Hühnerbuch, abgeglichen über Google Firebase. Jeder hat ein eigenes Konto und meldet sich nur einmal an.
 
 Die Anleitung für Updates und Neuinstallation auf Papas Handy steht in [ANLEITUNG.md](ANLEITUNG.md).
 Diese Datei ist der technische Überblick fürs Weiterentwickeln.
@@ -24,23 +25,46 @@ Auf Windows und Mac wird in einem Klon dieses Repos gearbeitet:
   Eier pro Henne und Jahr), Brutkalender (21 Tage, Schieren an Tag 7 und 18).
 - Backup/Wiederherstellung als JSON, Export als CSV für Excel.
 - Schnelleintrag über App-Shortcuts (langes Drücken aufs Symbol → `?add=<farbe>`).
-- Kein Server, kein Konto, kein Tracking. Bedienung muss für einen nicht-technischen Nutzer klappen.
+- Gemeinsam nutzen: Konto (E-Mail + Passwort), Einladungslink für weitere Personen, Abgleich zwischen Handys.
+  Anmeldung nur **einmal** pro Handy, danach nie wieder (außer Abmelden/neues Handy/Chrome-Daten gelöscht).
+- Kein eigener Server, kein Tracking. Bedienung muss für nicht-technische Nutzer (Papa, Oma) klappen.
 
 ## Architektur
 ```
 index.html             ← komplette App: HTML + CSS + JS in einer Datei, kein Framework
+sync.js                ← Konto, Einladungen, Abgleich mit Firebase (ES-Modul, wird von index.html geladen)
+firebase/              ← Firebase JS SDK 13.3.0 (app/auth/firestore), lokal abgelegt, siehe firebase/VERSION.txt
+firestore.rules        ← Sicherheitsregeln – müssen von Hand in der Firebase-Konsole veröffentlicht werden!
 sw.js                  ← Service Worker: cacht die App-Dateien für den Offline-Betrieb
 manifest.webmanifest   ← PWA-Manifest (Name, Farben, Icons, Shortcuts)
 icon-*.png, sc-*.png   ← App-Icons und Shortcut-Icons
-_config.yml            ← sagt GitHub Pages, dass die .md-Dateien nicht mit veröffentlicht werden
+_config.yml            ← sagt GitHub Pages, welche Dateien nicht mit veröffentlicht werden
 ANLEITUNG.md           ← Anleitung für Installation/Updates (für Menschen)
 CLAUDE.md              ← diese Datei
 ```
-- **Kein Build, keine Abhängigkeiten, keine Tests.** Die Dateien werden 1:1 ausgeliefert.
-- **Datenhaltung:** `localStorage`, Schlüssel `huehnerbuch.v1`. Struktur:
+- **Kein Build, keine npm-Abhängigkeiten, keine Tests.** Die Dateien werden 1:1 ausgeliefert.
+  Das Firebase-SDK liegt bewusst im Repo (nicht vom CDN), damit die App offline startet. Beim Aktualisieren:
+  `firebase-app/-auth/-firestore.js` von `https://www.gstatic.com/firebasejs/<version>/` laden und in
+  auth/firestore den Import von `https://www.gstatic.com/.../firebase-app.js` auf `./firebase-app.js` ändern.
+- **Datenhaltung lokal:** `localStorage`, Schlüssel `huehnerbuch.v1`. Struktur:
   `{ v: 1, settings: { name, welcomed, lastBackup }, hens: [{ from: "YYYY-MM-DD", n }],
-  days: { "YYYY-MM-DD": { e: { <farbId>: anzahl }, n: "Notiz" } }, broods: [{ id, name, eggs, start, end, chicks }] }`.
+  days: { "YYYY-MM-DD": { e: { <farbId>: anzahl }, n: "Notiz" } }, broods: [{ id, name, eggs, start, end, chicks }],
+  cloud?: { uid, stall } }`. `cloud` ist gesetzt, sobald dieses Handy mit einem Konto verbunden ist.
   Hennenanzahl ist zeitabhängig (`hens` gilt jeweils ab `from`), damit alte Statistiken stimmen.
+- **Abgleich (sync.js):** Firebase-Projekt `huehnerbuch` (Spark-Tarif = kostenlos, Firestore in
+  `europe-west3` Frankfurt, Anmeldung per E-Mail/Passwort; Konsole: https://console.firebase.google.com/project/huehnerbuch).
+  Firestore:
+  `users/{uid} { stall }` · `stalls/{id} { name, hens, owner, members[], memberInfo{uid:{email,joined}} }` ·
+  `stalls/{id}/days/{YYYY-MM-DD} { e, n }` · `stalls/{id}/broods/{id}` · `stalls/{id}/invites/{token} { by, expires }`.
+  Eier werden mit `increment()` gezählt, damit gleichzeitige Einträge von zwei Handys sich nicht überschreiben.
+  Firestore läuft mit Offline-Cache (IndexedDB): Einträge ohne Internet werden später automatisch hochgeladen.
+  Die App selbst arbeitet weiter mit `S`; `index.html` meldet Änderungen über `Cloud.call("inc"|"note"|"hens"|…)`,
+  `sync.js` schreibt Änderungen von anderen Handys über `window.HB` zurück in `S` und zeichnet neu.
+  Lädt `sync.js` nicht, läuft die App wie früher nur lokal (`noCloud()`).
+- **Ablauf:** Erstes Öffnen ohne Konto → Anmeldefenster. „Konto erstellen“ legt einen neuen Stall an und lädt
+  vorhandene lokale Daten hoch (Papa). Einladung: Stall → „Jemanden einladen“ → Link
+  `…/?invite=<stallId>~<token>` (7 Tage, einmalig). Wer ihn öffnet, erstellt ein eigenes Konto und wird Mitglied.
+  Nur der Ersteller (`owner`) kann Mitglieder entfernen.
 - **Service Worker:** „Cache first, im Hintergrund aktualisieren“. Ein Update ist daher erst beim
   zweiten Öffnen mit Internet sichtbar. Neue Netzantworten werden nur übernommen, wenn sie
   vertrauenswürdig sind (gleicher Origin, kein Redirect, HTML muss den Text `huehnerbuch.v1` enthalten).
@@ -50,8 +74,15 @@ CLAUDE.md              ← diese Datei
   `MARKER`, an dem `sw.js` erkennt, dass eine Seite wirklich das Hühnerbuch ist. Wird er umbenannt,
   findet die App Papas Daten nicht mehr und der Service Worker übernimmt keine Updates.
   Bei einer Änderung des Datenformats: neuen Schlüssel einführen **und** Migration vom alten schreiben.
-- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v4`), wenn sich Dateien oder die
+- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v5`), wenn sich Dateien oder die
   `ASSETS`-Liste ändern. Neue Dateien auch in `ASSETS` eintragen.
+- **`firestore.rules` wird nicht automatisch veröffentlicht.** Nach einer Änderung den Inhalt in der
+  Firebase-Konsole unter *Firestore Database → Regeln* einfügen und „Veröffentlichen“ klicken.
+  Wer Felder im Datenmodell ändert, muss die Regeln mit anpassen (z. B. `days` erlaubt nur `e` und `n`).
+- **`firebaseConfig` in `sync.js` ist nicht geheim** (steht in jeder Firebase-Web-App). Geschützt wird über
+  Konto + Regeln. Keine Admin-Schlüssel oder Dienstkonten ins Repo!
+- **Mitten im Tippen nicht neu zeichnen:** Änderungen von anderen Handys gehen über `refresh()`, das bei
+  fokussiertem Eingabefeld wartet. Notizen werden verzögert (800 ms) gesendet, beim Verlassen des Felds sofort.
 - **Repo `Buch-f-r-H-hner` und GitHub-Benutzername `theowimber1-hub` nicht umbenennen.** Sonst ändert
   sich die Adresse, und Papas installierte App bekommt keine Updates mehr.
 - **App-Dateien bleiben im Hauptordner** des Repos – GitHub Pages liefert von dort aus.
@@ -71,6 +102,10 @@ Der Service Worker läuft nur über `http://localhost` oder HTTPS, nicht über `
 Dann `http://localhost:8000/` öffnen. Handy-Ansicht über die Gerätesimulation der Chrome-DevTools.
 Der Service Worker cacht hart: nach Änderungen in DevTools unter *Application → Service Workers*
 „Update on reload“ aktivieren oder den Cache leeren.
+Achtung: Lokal läuft die App gegen das **echte** Firebase-Projekt. Zum Testen eigene Test-Konten benutzen
+(z. B. Gmail mit `+test`), danach in der Konsole unter *Authentication → Nutzer* und *Firestore → Daten* löschen.
+Den Einladungs-Ablauf testet man mit zwei getrennten Browsern (z. B. Chrome + Safari), da sich Tabs
+desselben Browsers eine Anmeldung teilen.
 
 ## Auf dem Mac einrichten
 ```sh
@@ -91,6 +126,10 @@ Geprüft am 2026-11-29. Ergebnis: **Der Code selbst ist plattformunabhängig.**
   `system-ui`/`-apple-system`/Roboto.
 
 ## Offene Punkte / Ideen
+- Das Firebase-Projekt gehört Theos Google-Konto. Er könnte die Daten technisch in der Konsole sehen;
+  bei Bedarf Projekt an Papas Google-Konto übertragen (*Projekteinstellungen → Nutzer und Berechtigungen*).
+- Wer entfernt wird, behält die bis dahin geladenen Einträge noch lokal, bis er abgemeldet wird (passiert beim
+  nächsten Öffnen mit Internet automatisch).
 - Repo ist (Stand 2026-11-29) **öffentlich**. Privat stellen geht, dann ist die Seite mit kostenlosem
   Konto aber offline; Papas installierte App läuft weiter, bekommt aber erst wieder Updates, wenn das
   Repo kurz öffentlich ist. Solange öffentlich, ist auch die Doku im Repo für alle lesbar
@@ -98,8 +137,10 @@ Geprüft am 2026-11-29. Ergebnis: **Der Code selbst ist plattformunabhängig.**
 - Keine automatisierten Tests; Änderungen von Hand im Browser und auf einem Android-Handy prüfen
   (inkl. Flugmodus-Test).
 - Kein Migrationspfad für das Datenformat (`v: 1`); bei Formatänderungen nötig (siehe oben).
-- Daten liegen nur in Chrome auf Papas Handy – Backups sind die einzige Sicherung.
+- Mit Konto liegen die Daten zusätzlich in Firestore. Ohne Konto (oder falls `sync.js` nicht lädt) nur in
+  Chrome auf dem Handy – dann sind Backups die einzige Sicherung.
 
 ## Nicht ins Repo
 Backups (`huehnerbuch-backup-*.json`) und CSV-Exporte sind Papas echte Daten und per `.gitignore`
-ausgeschlossen. Es gibt keine `.env` oder sonstigen Secrets in diesem Projekt.
+ausgeschlossen. Es gibt keine `.env` oder sonstigen Secrets in diesem Projekt (die Firebase-Web-Konfiguration
+in `sync.js` ist öffentlich und gehört so ins Repo).

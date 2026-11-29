@@ -1,7 +1,8 @@
 // Hühnerbuch – Offline-Speicher der App-Dateien (nicht der Daten!)
-const CACHE = "huehnerbuch-v4";
+const CACHE = "huehnerbuch-v5";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
-  "./sc-hellbraun.png", "./sc-gruen.png", "./sc-creme.png"];
+  "./sc-hellbraun.png", "./sc-gruen.png", "./sc-creme.png",
+  "./sync.js", "./firebase/firebase-app.js", "./firebase/firebase-auth.js", "./firebase/firebase-firestore.js"];
 // Nur eine Seite, die diesen Text enthält, ist wirklich das Hühnerbuch.
 const MARKER = "huehnerbuch.v1";
 

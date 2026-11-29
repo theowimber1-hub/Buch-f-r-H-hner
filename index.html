@@ -111,10 +111,12 @@
   .stepper button:disabled { opacity: .35; }
   .stepper .val { min-width: 40px; text-align: center; font-family: var(--serif); font-size: 24px; font-weight: 700; }
 
-  textarea, input[type=text] {
+  textarea, input[type=text], input[type=email], input[type=password] {
     width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #FBF7EE;
     padding: 10px 12px; font: inherit; color: inherit; resize: vertical;
   }
+  input[type=email], input[type=password], .login input[type=text] { min-height: 48px; font-size: 17px; }
+  .login .linkbtn { display: block; margin: 6px auto 0; font-size: 15px; }
   textarea { min-height: 64px; }
   textarea:focus, input:focus { outline: 2px solid var(--moss); outline-offset: 1px; }
   .saved { color: var(--moss); font-size: 13px; opacity: 0; transition: opacity .3s; }
@@ -323,8 +325,20 @@
 document.title = "Hühnerbuch";
 /* =========================================================
    Hühnerbuch – Eier-Tagebuch für Sundheimer
-   Alle Daten liegen nur auf diesem Gerät (localStorage).
+   Die Daten liegen in localStorage. Ist man angemeldet, gleicht
+   sync.js sie über Google Firebase zwischen allen Handys im Stall ab.
    ========================================================= */
+
+// Brücke zu sync.js: Änderungen werden hier gemeldet. Solange sync.js noch lädt,
+// werden sie gesammelt; ohne Anmeldung bleibt alles nur auf dem Handy.
+const Cloud = {
+  impl: null, q: [], user: null, card: () => "",
+  call(op, ...a) {
+    if (!this.impl) { this.q.push([op, a]); return; }
+    if (this.impl[op]) { try { this.impl[op](...a); } catch (e) { console.error(e); } }
+  },
+};
+window.Cloud = Cloud;
 
 // Begrüßung beim ersten Start – hier anpassbar:
 const GREETING_TITLE = "Alles Gute zum Geburtstag, Papa!";
@@ -395,6 +409,7 @@ function setHens(n) {
   // gleiche Anzahl hintereinander zusammenfassen
   S.hens = S.hens.filter((e, i, arr) => i === 0 || arr[i - 1].n !== e.n);
   save();
+  Cloud.call("hens", S.hens);
 }
 function dayRec(k) { return S.days[k] || { e: {}, n: "" }; }
 function dayTotal(k) { const r = S.days[k]; if (!r) return 0; let t = 0; for (const c in r.e) t += r.e[c] || 0; return t; }
@@ -472,9 +487,20 @@ function renderHeader() {
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === UI.tab));
 }
 function render() {
+  pendingRender = false;
   renderHeader();
   ({ tag: renderDay, kalender: renderCal, statistik: renderStats, stall: renderStall })[UI.tab]();
 }
+// Neu zeichnen, wenn Daten von einem anderen Handy kommen – aber nicht mitten im Tippen.
+let pendingRender = false;
+const typing = () => { const a = document.activeElement; return !!a && view.contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "INPUT"); };
+function refresh() {
+  if (typing()) { pendingRender = true; renderHeader(); return; }
+  render();
+}
+document.addEventListener("focusout", () => {
+  setTimeout(() => { if (pendingRender && !typing()) render(); }, 600);
+});
 function go(tab) { UI.tab = tab; render(); window.scrollTo(0, 0); }
 
 /* =================== EINTRAGEN =================== */
@@ -501,7 +527,7 @@ function renderDay() {
   // Backup-Erinnerung
   const nDays = Object.keys(S.days).length;
   const lb = S.settings.lastBackup;
-  const needBackup = nDays >= 10 && (!lb || (Date.now() - new Date(lb).getTime()) > 30 * 864e5);
+  const needBackup = !Cloud.user && nDays >= 10 && (!lb || (Date.now() - new Date(lb).getTime()) > 30 * 864e5);
 
   // 7 Tage vs. Vorwoche
   const w1 = sumRange(addDays(t, -6), t), w0 = sumRange(addDays(t, -13), addDays(t, -7));
@@ -547,9 +573,11 @@ function renderDay() {
 
   const ta = document.getElementById("note");
   let nt;
+  ta.addEventListener("blur", () => Cloud.call("noteFlush"));
   ta.addEventListener("input", () => {
     const r = dayRec(UI.day); r.n = ta.value.trim() ? ta.value : "";
     putDay(UI.day, { e: { ...r.e }, n: r.n });
+    Cloud.call("note", UI.day, r.n);
     clearTimeout(nt);
     const s = document.getElementById("savedNote"); s.classList.add("on");
     nt = setTimeout(() => s.classList.remove("on"), 1200);
@@ -795,9 +823,13 @@ function renderStall() {
       </div>
     </section>
 
+    ${Cloud.card()}
+
     <section class="card">
       <h2 class="sec">Datensicherung</h2>
-      <div class="hint">Alle Daten liegen nur auf diesem Handy (${nDays} ${nDays === 1 ? "Tag" : "Tage"} erfasst).
+      <div class="hint">${Cloud.user
+        ? `Deine Einträge (${nDays} ${nDays === 1 ? "Tag" : "Tage"}) sind in deinem Konto gesichert. Ein zusätzliches Backup als Datei schadet trotzdem nicht.`
+        : `Alle Daten liegen nur auf diesem Handy (${nDays} ${nDays === 1 ? "Tag" : "Tage"} erfasst).`}
         Letztes Backup: <b style="color:var(--ink)">${lb ? new Date(lb).toLocaleDateString("de-DE") : "noch nie"}</b>.
         Ein Backup kannst du z. B. per WhatsApp oder Mail an dich selbst schicken.</div>
       <button class="btn primary" data-act="share">Backup teilen / verschicken</button>
@@ -808,11 +840,13 @@ function renderStall() {
 
     <section class="card">
       <h2 class="sec">Über</h2>
-      <div class="hint">Hühnerbuch für Sundheimer. Funktioniert komplett ohne Internet – nichts verlässt dieses Handy, außer du verschickst selbst ein Backup.</div>
+      <div class="hint">${Cloud.user
+        ? "Hühnerbuch für Sundheimer. Funktioniert auch ohne Internet. Die Einträge werden über eine gesicherte Verbindung bei Google Firebase (Rechenzentrum Frankfurt) gespeichert und nur mit den Personen geteilt, die oben unter „Gemeinsam nutzen“ stehen."
+        : "Hühnerbuch für Sundheimer. Funktioniert komplett ohne Internet – nichts verlässt dieses Handy, außer du verschickst selbst ein Backup."}</div>
       <button class="btn danger" data-act="wipe">Alle Daten löschen</button>
     </section>`;
   const ni = document.getElementById("nameIn");
-  ni.addEventListener("input", () => { S.settings.name = ni.value; save(); renderHeader(); });
+  ni.addEventListener("input", () => { S.settings.name = ni.value; save(); renderHeader(); Cloud.call("name", ni.value); });
 }
 
 /* ---------- Backup ---------- */
@@ -852,8 +886,13 @@ document.getElementById("importFile").addEventListener("change", async e => {
     const data = JSON.parse(await f.text());
     if (!valid(data)) throw new Error("ungültig");
     const n = Object.keys(data.days).length;
-    if (!confirm(`Backup mit ${n} erfassten Tagen laden?\nDie aktuellen Daten auf diesem Handy werden dadurch ersetzt.`)) return;
-    S = normalize(data); S.settings.welcomed = true; save(); toast("Backup wiederhergestellt ✓"); render();
+    if (!confirm(Cloud.user
+      ? `Backup mit ${n} erfassten Tagen laden?\nDie aktuellen Daten werden dadurch ersetzt – auf allen Handys im Hühnerbuch.`
+      : `Backup mit ${n} erfassten Tagen laden?\nDie aktuellen Daten auf diesem Handy werden dadurch ersetzt.`)) return;
+    const keep = { cloud: S.cloud, lastBackup: S.settings.lastBackup };
+    S = normalize(data); S.settings.welcomed = true;
+    if (keep.cloud) S.cloud = keep.cloud; else delete S.cloud;
+    save(); Cloud.call("replaceAll"); toast("Backup wiederhergestellt ✓"); render();
   } catch (err) { alert("Diese Datei ist kein gültiges Hühnerbuch-Backup."); }
 });
 
@@ -867,9 +906,11 @@ document.addEventListener("click", e => {
   switch (act) {
     case "plus": case "minus": {
       const r = dayRec(UI.day), c = el.dataset.c, e2 = { ...r.e };
-      e2[c] = Math.max(0, (e2[c] || 0) + (act === "plus" ? 1 : -1));
+      const d = act === "plus" ? 1 : -1;
+      if (d < 0 && !e2[c]) break;
+      e2[c] = Math.max(0, (e2[c] || 0) + d);
       if (!e2[c]) delete e2[c];
-      putDay(UI.day, { e: e2, n: r.n || "" }); buzz(); render(); break;
+      putDay(UI.day, { e: e2, n: r.n || "" }); Cloud.call("inc", UI.day, c, d); buzz(); render(); break;
     }
     case "prevday": UI.day = addDays(UI.day, -1); render(); break;
     case "nextday": UI.day = addDays(UI.day, 1); render(); break;
@@ -885,6 +926,7 @@ document.addEventListener("click", e => {
     case "nextyear": UI.year++; render(); break;
     case "pickmonth": showMonth(_months, +el.dataset.m); break;
     case "hensplus": setHens(currentHens() + 1); render(); break;
+    // (Knöpfe von „Gemeinsam nutzen“ heißen cl-… und werden in sync.js behandelt)
     case "hensminus": setHens(Math.max(1, currentHens() - 1)); render(); break;
     case "gostall": go("stall"); break;
     case "brood-new": UI.broodForm = true; UI.endId = null; render(); document.getElementById("bName").focus(); break;
@@ -893,28 +935,33 @@ document.addEventListener("click", e => {
       const start = document.getElementById("bStart").value, t = todayKey();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || start > t) { toast("Bitte ein gültiges Datum wählen"); break; }
       const eggs = parseInt(document.getElementById("bEggs").value, 10);
-      S.broods.push({ id: Date.now().toString(36), name: document.getElementById("bName").value.trim(),
-                      eggs: eggs > 0 ? eggs : null, start, end: null, chicks: null });
+      const nb = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: document.getElementById("bName").value.trim(),
+                   eggs: eggs > 0 ? eggs : null, start, end: null, chicks: null };
+      S.broods.push(nb); Cloud.call("brood", nb);
       save(); UI.broodForm = false; render(); toast("Brut eingetragen 🐣"); break;
     }
     case "brood-end": UI.endId = el.dataset.id; UI.broodForm = false; render(); document.getElementById("chicks").focus(); break;
     case "brood-finish": {
       const b = S.broods.find(x => x.id === el.dataset.id); if (!b) break;
       const n = parseInt(document.getElementById("chicks").value, 10);
-      b.chicks = n >= 0 ? n : null; b.end = todayKey(); save(); UI.endId = null; render();
+      b.chicks = n >= 0 ? n : null; b.end = todayKey(); save(); Cloud.call("brood", b); UI.endId = null; render();
       toast(b.chicks != null ? `Brut abgeschlossen – ${b.chicks} Küken 🐣` : "Brut abgeschlossen"); break;
     }
     case "brood-del":
-      if (confirm("Diese Brut wirklich löschen?")) { S.broods = S.broods.filter(x => x.id !== el.dataset.id); save(); render(); }
+      if (confirm("Diese Brut wirklich löschen?")) { S.broods = S.broods.filter(x => x.id !== el.dataset.id); save(); Cloud.call("broodDel", el.dataset.id); render(); }
       break;
     case "share": shareBackup(); break;
     case "download": download(backupFile()); markBackup(); toast("Backup in „Downloads“ gespeichert ✓"); render(); break;
     case "csv": exportCsv(); break;
     case "import": document.getElementById("importFile").click(); break;
     case "wipe":
-      if (confirm("Wirklich ALLE Einträge löschen? Das kann nicht rückgängig gemacht werden.") &&
+      if (confirm(Cloud.user
+            ? "Wirklich ALLE Einträge löschen – auf allen Handys im Hühnerbuch? Das kann nicht rückgängig gemacht werden."
+            : "Wirklich ALLE Einträge löschen? Das kann nicht rückgängig gemacht werden.") &&
           confirm("Ganz sicher? Ohne Backup sind die Daten weg.")) {
-        const name = S.settings.name; S = blank(); S.settings.welcomed = true; S.settings.name = name; save();
+        const name = S.settings.name, cloud = S.cloud;
+        S = blank(); S.settings.welcomed = true; S.settings.name = name; if (cloud) S.cloud = cloud; save();
+        Cloud.call("wipe");
         toast("Alle Daten gelöscht"); render();
       }
       break;
@@ -941,7 +988,7 @@ function welcome() {
   ov.querySelector("#wMinus").onclick = () => { n = Math.max(1, n - 1); upd(); };
   ov.querySelector("#wPlus").onclick = () => { n++; upd(); };
   ov.querySelector("#wGo").onclick = () => {
-    S.hens = [{ from: todayKey(), n }]; S.settings.welcomed = true; save(); ov.remove(); render();
+    S.hens = [{ from: todayKey(), n }]; S.settings.welcomed = true; save(); Cloud.call("hens", S.hens); ov.remove(); render();
   };
   upd();
 }
@@ -956,15 +1003,27 @@ function handleShortcut() {
   const t = todayKey(), r = dayRec(t), e = { ...r.e };
   e[c] = (e[c] || 0) + 1;
   putDay(t, { e, n: r.n || "" });
+  Cloud.call("inc", t, c, 1);
   UI.day = t; UI.tab = "tag"; render(); buzz();
   const n = dayTotal(t);
   toast(`+1 ${col.name} eingetragen · heute ${n} ${n === 1 ? "Ei" : "Eier"}`);
 }
 
 /* ---------- Start ---------- */
+// Für sync.js
+window.HB = {
+  get S() { return S; }, set S(v) { S = v; },
+  save, render: refresh, toast, welcome, blank, esc, todayKey,
+};
+// Lädt sync.js nicht (z. B. ohne Internet direkt nach einem Update), läuft die App wie früher nur lokal.
+function noCloud() {
+  if (Cloud.impl || Cloud.loaded) return;
+  Cloud.impl = {}; Cloud.q = [];
+  if (!S.settings.welcomed && !document.querySelector(".overlay")) welcome();
+}
 render();
-if (!S.settings.welcomed) welcome();
 handleShortcut();
+setTimeout(noCloud, 15000);
 // Wenn die App über Nacht offen bleibt: beim Zurückkehren auf "heute" springen
 let lastToday = todayKey();
 document.addEventListener("visibilitychange", () => {
@@ -977,5 +1036,6 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
+<script type="module" src="sync.js" onerror="noCloud()"></script>
 </body>
 </html>
