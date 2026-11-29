@@ -33,8 +33,10 @@ CLAUDE.md                   ← diese Datei
 - **Service Worker:** „Cache first, im Hintergrund aktualisieren“. Ein Update ist daher erst beim
   zweiten Öffnen mit Internet sichtbar. Neue Netzantworten werden nur übernommen, wenn sie
   vertrauenswürdig sind (gleicher Origin, kein Redirect, HTML muss den Text `huehnerbuch.v1` enthalten).
-- **Hosting:** GitHub Pages, Repo `huehnerbuch`, Branch `main`, Ordner `/ (root)` – nur kurz öffentlich
-  zum Installieren/Updaten, sonst privat (siehe ANLEITUNG.md).
+- **Hosting:** GitHub Pages, Branch `main`, Ordner `/ (root)` – nur kurz öffentlich zum
+  Installieren/Updaten, sonst privat (siehe ANLEITUNG.md). Tatsächlich genutztes Repo:
+  `theowimber1-hub/Buch-f-r-H-hner` → <https://theowimber1-hub.github.io/Buch-f-r-H-hner/>
+  (ANLEITUNG.md spricht noch vom Namen `huehnerbuch`, das ist veraltet).
 
 ## Wichtige Entscheidungen (nicht versehentlich kaputt machen)
 - **`huehnerbuch.v1` muss in `index.html` stehen bleiben.** Es ist der `STORE_KEY` und zugleich der
@@ -47,16 +49,20 @@ CLAUDE.md                   ← diese Datei
   die Überraschung nicht verraten. Im Skript wird der Titel auf „Hühnerbuch“ gesetzt.
 - **Begrüßungstext** steht ganz oben im Skript (`GREETING_TITLE` / `GREETING_TEXT`) und ist auf den
   Geburtstag zugeschnitten.
-- **Repo-Name `huehnerbuch` und GitHub-Benutzername auf Pages nicht ändern.** Sonst ändert sich die
-  Adresse (Origin/Pfad), und eine neu installierte App sieht die alten Daten nicht.
+- **Pages-Repo `Buch-f-r-H-hner` und GitHub-Benutzername `theowimber1-hub` nicht umbenennen.** Sonst
+  ändert sich die Adresse (Origin/Pfad), und eine neu installierte App sieht die alten Daten nicht.
 - **CSV-Export mit `;`, `\r\n` und BOM** ist Absicht, damit ein deutsches Excel die Datei direkt richtig öffnet.
 - **Nur Chrome auf Android** ist Zielplattform (Installation, Shortcuts, `navigator.share` mit Dateien).
 
-## Entwicklungs-Repo vs. Pages-Repo
-Dieses Git-Repo (privat, `huehnerbuch-projekt`) ist das **Entwicklungs-Repo** mit Doku.
-Für GitHub Pages müssen die 9 App-Dateien im **Wurzelverzeichnis** eines Repos namens `huehnerbuch`
-liegen (so beschreibt es ANLEITUNG.md). Darum sind das zwei getrennte Repos: Änderungen hier
-machen, dann den Inhalt von `huehnerbuch/` ins Pages-Repo hochladen.
+## Repos auf GitHub (Konto `theowimber1-hub`)
+| Repo | Sichtbarkeit | Zweck |
+|---|---|---|
+| `huehnerbuch-projekt` | privat | **Dieses Entwicklungs-Repo** mit Doku. Hier wird gearbeitet. |
+| `Buch-f-r-H-hner` | öffentlich (Stand 2026-11-29) | **Live-Seite** auf GitHub Pages, 9 App-Dateien im Wurzelverzeichnis. |
+| `H-hnerbuch` | privat | Früherer Versuch (2026-11-11), ohne Pages, älterer Stand. Wird nicht gebraucht. |
+
+Ablauf für ein Update: hier ändern und committen, dann den Inhalt von `huehnerbuch/` ins Pages-Repo
+`Buch-f-r-H-hner` hochladen (gleiche Dateinamen überschreiben).
 
 ## Lokal starten (Windows und Mac)
 Der Service Worker läuft nur über `http://localhost` oder HTTPS, nicht über `file://`
@@ -91,6 +97,14 @@ Geprüft am 2026-11-29. Ergebnis: **Der Code selbst ist plattformunabhängig.**
   `system-ui`/`-apple-system`/Roboto.
 
 ## Offene Punkte / Ideen
+- **Live-Seite ist nicht auf dem neuesten Stand** (geprüft 2026-11-29): `index.html` in `Buch-f-r-H-hner`
+  hat noch nicht den neutralen Titel „Überraschung für dich“ für die WhatsApp-Vorschau (und den
+  `document.title`-Wechsel im Skript). Alle anderen Dateien sind identisch. Vor dem Verschicken des
+  Links an Papa `index.html` dort aktualisieren.
+- `Buch-f-r-H-hner` ist noch **öffentlich**. Laut Plan nach Papas Installation (und Flugmodus-Test)
+  auf privat stellen.
+- ANLEITUNG.md nennt noch den Repo-Namen `huehnerbuch`; an `Buch-f-r-H-hner` anpassen.
+- Das alte private Repo `H-hnerbuch` kann gelöscht werden, wenn es niemand mehr braucht.
 - Keine automatisierten Tests; Änderungen von Hand im Browser und auf einem Android-Handy prüfen
   (inkl. Flugmodus-Test).
 - Deployment ist Handarbeit (Dateien ins Pages-Repo hochladen, Sichtbarkeit umschalten). Denkbar:
