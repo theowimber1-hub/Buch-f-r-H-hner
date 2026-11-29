@@ -1,0 +1,6 @@
+# GitHub Pages: nur die App ausliefern, nicht die Doku
+exclude:
+  - CLAUDE.md
+  - ANLEITUNG.md
+  - .gitignore
+  - .gitattributes
