@@ -1,0 +1,43 @@
+# --- Echte Daten aus der App (privat! nie committen) ---
+huehnerbuch-backup-*.json
+huehnerbuch-*.csv
+*.backup.json
+
+# --- Abgeleitete Dateien ---
+# ZIP wird aus dem Ordner huehnerbuch/ erzeugt (siehe CLAUDE.md)
+*.zip
+dist/
+build/
+out/
+.cache/
+
+# --- Abhängigkeiten (aktuell keine, falls später welche dazukommen) ---
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+credentials*.json
+
+# --- Editor / Betriebssystem ---
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+.vscode/
+.idea/
+
+# --- Claude Code (lokale, persönliche Einstellungen) ---
+.claude/settings.local.json
