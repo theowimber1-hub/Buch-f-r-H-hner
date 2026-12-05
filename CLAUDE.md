@@ -20,9 +20,13 @@ Auf Windows und Mac wird in einem Klon dieses Repos gearbeitet:
 3. `git push` → GitHub Pages veröffentlicht automatisch (1–2 Minuten), **sofern das Repo öffentlich ist**.
 
 ## Ziel
-- Eier pro Tag nach Farbe zählen (Creme, Hellbraun, Braun, Dunkelbraun, Grün), mit Notiz pro Tag.
-- Kalender (Monatsübersicht, Farbe = Legeleistung), Statistik (Jahr/Monat, Legeleistung, Farben,
-  Eier pro Henne und Jahr), Brutkalender (21 Tage, Schieren an Tag 7 und 18).
+- Eier pro Tag nach Farbe zählen, mit Notiz pro Tag. Die Eierfarben sind seit v6 frei bearbeitbar
+  (Name, Farbton, Notiz, Reihenfolge); Standard: Creme, Hellbraun, Braun, Dunkelbraun, Grün.
+- Kalender (Monatsübersicht, Füllstand = Legeleistung), Statistik (Jahr/Monat, Legeleistung, Farben in %,
+  Eier pro Henne und Jahr), eigener Bereich „Brut“ (Brutdauer je Tierart, Schieren mit unbefruchteten/
+  abgestorbenen Eiern, Schlupf, Quoten, Zuchtstämme).
+- Hennenanzahl mit Verlauf (auch rückwirkend änderbar), Ställe/Gruppen mit Hennen (Name und/oder Nummer).
+- Hell/Dunkel-Darstellung (pro Handy).
 - Backup/Wiederherstellung als JSON, Export als CSV für Excel.
 - Schnelleintrag über App-Shortcuts (langes Drücken aufs Symbol → `?add=<farbe>`).
 - Gemeinsam nutzen: Konto (E-Mail + Passwort), Einladungslink für weitere Personen, Abgleich zwischen Handys.
@@ -49,20 +53,43 @@ CLAUDE.md              ← diese Datei
 - **Datenhaltung lokal:** `localStorage`, Schlüssel `huehnerbuch.v1`. Struktur:
   `{ v: 1, settings: { name, welcomed, lastBackup }, hens: [{ from: "YYYY-MM-DD", n }],
   days: { "YYYY-MM-DD": { e: { <farbId>: anzahl }, n: "Notiz" } }, broods: [{ id, name, eggs, start, end, chicks }],
+  colors: [{ id, name, hex, note, off? }], groups: [{ id, name, hens: [{ id, name, nr }] }], stamms: [...],
   cloud?: { uid, stall } }`. `cloud` ist gesetzt, sobald dieses Handy mit einem Konto verbunden ist.
-  Hennenanzahl ist zeitabhängig (`hens` gilt jeweils ab `from`), damit alte Statistiken stimmen.
+  Hennenanzahl ist zeitabhängig (`hens` gilt jeweils ab `from`, der früheste Eintrag gilt auch „von Anfang an“),
+  damit alte Statistiken stimmen. `colors` und `groups` kamen in v6 dazu und sind optional: `normalize()` ergänzt
+  sie bei alten Daten/Backups (deshalb kein neuer Speicherschlüssel nötig). `off: true` = Farbe ausgeblendet,
+  bleibt aber für Statistik/Kalender erhalten. Die ids `creme`, `hellbraun`, `gruen` nicht ändern (App-Shortcuts).
+  Eier werden fürs ganze Hühnerbuch gezählt, **nicht pro Stall** – `groups` ist ein Verzeichnis der Hennen.
+  Der Stall-Tab zeigt oben Reiter je Stall, darunter nur die Hennen des gewählten Stalls.
+  Bruten gehören zum ganzen Hühnerbuch und stehen im eigenen Tab „Brut“: oben ein Reiter je laufender Brut
+  (+ geöffnete frühere Brut) und „+ Brut“, darunter Chips Frühere · Auswertung · Zuchtstämme. `UI.brut` ist
+  eine Brut-id oder `neu`/`frueher`/`auswertung`/`staemme` (`brutDefault()` = erste laufende Brut). Brut: `{ id, name, eggs, start, end, chicks, clear, dead, art, days?, stamm }` – `clear`/`dead`
+  = beim Schieren aussortiert (unbefruchtet/abgestorben), `art` = Tierart aus `ARTEN` (Brutdauer; `eigen` → `days`),
+  `stamm` = id aus `stamms`. Ein altes Feld `stall` (v6-Zwischenstand) wird ignoriert, bleibt aber erhalten.
+  `stamms: [{ id, name, hahn, hens: [hennen-id], note }]` (Zuchtstämme) wird wie `groups` als Feld im Stall-Dokument
+  abgeglichen. Schiertage: `round(Dauer/3)` und `Dauer−3` (Huhn: 7 und 18). Ohne angelegten Stall wird ein virtueller „Stall 1“ gezeigt, der erst beim ersten
+  Eintrag wirklich angelegt wird (`ensureGroup()`), damit zwei Handys nicht gleichzeitig Ställe anlegen.
+  Name des Hühnerbuchs und Hennen insgesamt (Legeleistung) stehen in ⚙️ Einstellungen.
+  Nur pro Handy (nicht abgeglichen): `huehnerbuch.theme` (light/dark/auto) und `huehnerbuch.ansicht`
+  (gewählter Stall, ausgeblendeter Installations-Hinweis).
 - **Abgleich (sync.js):** Firebase-Projekt `huehnerbuch` (Spark-Tarif = kostenlos, Firestore in
   `europe-west3` Frankfurt, Anmeldung per E-Mail/Passwort; Konsole: https://console.firebase.google.com/project/huehnerbuch).
   Firestore:
-  `users/{uid} { stall }` · `stalls/{id} { name, hens, owner, members[], memberInfo{uid:{email,joined}} }` ·
-  `stalls/{id}/days/{YYYY-MM-DD} { e, n }` · `stalls/{id}/broods/{id}` · `stalls/{id}/invites/{token} { by, expires }`.
+  `users/{uid} { stall }` · `stalls/{id} { name, hens, colors, groups, stamms, owner, members[], memberInfo{uid:{email,joined}} }` ·
+  `stalls/{id}/days/{YYYY-MM-DD} { e, n }` · `stalls/{id}/broods/{id} { name, eggs, start, end, chicks, stall }` ·
+  `stalls/{id}/invites/{token} { by, expires }`. (Achtung, Namensgleichheit: Firestore-`stalls` = ein ganzes
+  Hühnerbuch; die Ställe in der App sind `groups`.)
   Eier werden mit `increment()` gezählt, damit gleichzeitige Einträge von zwei Handys sich nicht überschreiben.
   Firestore läuft mit Offline-Cache (IndexedDB): Einträge ohne Internet werden später automatisch hochgeladen.
   Die App selbst arbeitet weiter mit `S`; `index.html` meldet Änderungen über `Cloud.call("inc"|"note"|"hens"|…)`,
   `sync.js` schreibt Änderungen von anderen Handys über `window.HB` zurück in `S` und zeichnet neu.
   Lädt `sync.js` nicht, läuft die App wie früher nur lokal (`noCloud()`).
+  `colors`/`groups`/`stamms` werden als ganze Liste aufs Stall-Dokument geschrieben (800 ms verzögert, `queueField`);
+  solange eine eigene Änderung noch nicht gesendet ist, überschreibt ein Snapshot sie nicht. Fehlen die Felder
+  (Stall von vor v6), lädt das erste aktualisierte Handy seine lokalen Farben einmal hoch. Die Firestore-Regeln
+  mussten dafür nicht geändert werden (`memberEdit` erlaubt beliebige Felder am Stall-Dokument).
 - **Ablauf:** Erstes Öffnen ohne Konto → Anmeldefenster. „Konto erstellen“ legt einen neuen Stall an und lädt
-  vorhandene lokale Daten hoch (Papa). Einladung: Stall → „Jemanden einladen“ → Link
+  vorhandene lokale Daten hoch (Papa). Einladung: ⚙️ Einstellungen → „Jemanden einladen“ → Link
   `…/?invite=<stallId>~<token>` (7 Tage, einmalig). Wer ihn öffnet, erstellt ein eigenes Konto und wird Mitglied.
   Nur der Ersteller (`owner`) kann Mitglieder entfernen.
 - **Service Worker:** „Cache first, im Hintergrund aktualisieren“. Ein Update ist daher erst beim
@@ -74,7 +101,7 @@ CLAUDE.md              ← diese Datei
   `MARKER`, an dem `sw.js` erkennt, dass eine Seite wirklich das Hühnerbuch ist. Wird er umbenannt,
   findet die App Papas Daten nicht mehr und der Service Worker übernimmt keine Updates.
   Bei einer Änderung des Datenformats: neuen Schlüssel einführen **und** Migration vom alten schreiben.
-- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v5`), wenn sich Dateien oder die
+- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v6`), wenn sich Dateien oder die
   `ASSETS`-Liste ändern. Neue Dateien auch in `ASSETS` eintragen.
 - **`firestore.rules` wird nicht automatisch veröffentlicht.** Nach einer Änderung den Inhalt in der
   Firebase-Konsole unter *Firestore Database → Regeln* einfügen und „Veröffentlichen“ klicken.
@@ -88,6 +115,12 @@ CLAUDE.md              ← diese Datei
 - **App-Dateien bleiben im Hauptordner** des Repos – GitHub Pages liefert von dort aus.
 - **CSV-Export mit `;`, `\r\n` und BOM** ist Absicht, damit ein deutsches Excel die Datei direkt richtig öffnet.
 - **Nur Chrome auf Android** ist Zielplattform (Installation, Shortcuts, `navigator.share` mit Dateien).
+- **Installation:** Läuft die App im Browser statt als installierte App, zeigt „Eintragen“ oben einen
+  Installieren-Knopf (`beforeinstallprompt`), nach `appinstalled` einen Hinweis aufs Symbol, und im
+  WhatsApp-/WebView-Browser die Bitte, im Browser zu öffnen. Browser ohne `beforeinstallprompt` (Samsung Internet,
+  iPhone-Safari) bekommen eine passende Schritt-Anleitung (`manualHow()`). Die App soll in jedem Browser laufen. `related_applications` im Manifest erlaubt
+  `getInstalledRelatedApps()` (erkennt, ob die App schon installiert ist). Hintergrund: Papas App war nach
+  Neustart/Tab-Schließen „weg“ (Ursache vermutlich: nie richtig installiert – siehe ANLEITUNG.md).
 - Der `<title>` im HTML ist „Überraschung für dich“ (neutrale WhatsApp-Vorschau fürs Geschenk), das
   Skript setzt ihn auf „Hühnerbuch“. Seit die Überraschung gelaufen ist, egal – kann auf „Hühnerbuch“
   zurückgesetzt werden. Begrüßungstext: `GREETING_TITLE` / `GREETING_TEXT` oben im Skript.

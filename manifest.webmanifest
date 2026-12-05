@@ -9,6 +9,12 @@
   "orientation": "portrait",
   "background_color": "#F5EFE2",
   "theme_color": "#56704A",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://theowimber1-hub.github.io/Buch-f-r-H-hner/manifest.webmanifest"
+    }
+  ],
   "icons": [
     {
       "src": "icon-192.png",

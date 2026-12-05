@@ -7,9 +7,15 @@
 //
 // Datenmodell in Firestore:
 //   users/{uid}                        { stall }
-//   stalls/{stallId}                   { name, hens, owner, members[], memberInfo{uid:{email,joined}}, created }
+//   stalls/{stallId}                   { name, hens, colors[], groups[], stamms[], owner, members[], memberInfo{uid:{email,joined}}, created }
+//                                        colors: Eierfarben [{ id, name, hex, note, off? }]
+//                                        groups: Ställe/Gruppen [{ id, name, hens: [{ id, name, nr }] }]
+//                                        stamms: Zuchtstämme [{ id, name, hahn, hens: [hennen-id], note }]
 //   stalls/{stallId}/days/{YYYY-MM-DD} { e: { <farbId>: anzahl }, n: "Notiz" }
-//   stalls/{stallId}/broods/{id}       { name, eggs, start, end, chicks }
+//   stalls/{stallId}/broods/{id}       { name, eggs, start, end, chicks, clear, dead, art, days, stamm, stall }
+//                                        clear/dead = beim Schieren aussortiert (unbefruchtet/abgestorben),
+//                                        art = Tierart (Brutdauer; „eigen“ → days), stamm = id aus stamms,
+//                                        stall = alt (früher Zuordnung zum Stall), bleibt nur erhalten
 //   stalls/{stallId}/invites/{token}   { by, expires }   – einmalig, 7 Tage gültig
 // Die Regeln dazu stehen in firestore.rules.
 
@@ -51,6 +57,8 @@ let stallInfo = { owner: null, members: [], memberInfo: {} };
 let status = { pending: false, offline: false };
 let loaded = { stall: false, days: false, broods: false };
 const pendingNotes = new Map(), noteTimers = new Map();
+// Farben und Ställe werden (wie der Name) verzögert gesendet, damit nicht jeder Tastendruck einzeln rausgeht.
+const pendingFields = new Map(), fieldTimers = new Map();
 let nameTimer = null, lastInvite = null;
 
 /* ---------- Kleinkram ---------- */
@@ -70,7 +78,9 @@ function cleanDay(r) {
   return { e, n: (r && typeof r.n === "string") ? r.n : "" };
 }
 function cleanBrood(b) {
-  return { name: b.name || "", eggs: b.eggs ?? null, start: b.start, end: b.end ?? null, chicks: b.chicks ?? null };
+  const n = v => Number.isInteger(v) && v >= 0 ? v : null, str = v => typeof v === "string" ? v.slice(0, 40) : null;
+  return { name: typeof b.name === "string" ? b.name : "", eggs: b.eggs ?? null, start: b.start, end: b.end ?? null, chicks: b.chicks ?? null,
+           clear: n(b.clear) || 0, dead: n(b.dead) || 0, art: str(b.art) || "huhn", days: n(b.days), stamm: str(b.stamm), stall: str(b.stall) };
 }
 function fail(e) {
   console.error(e);
@@ -342,6 +352,9 @@ async function createStall() {
   b.set(ref, {
     name: s.settings.name || "Hühnerbuch",
     hens: s.hens,
+    colors: s.colors,
+    groups: s.groups,
+    stamms: s.stamms,
     owner: uid,
     members: [uid],
     memberInfo: { [uid]: { email: user.email || "", joined: Timestamp.now() } },
@@ -376,6 +389,20 @@ function startListeners() {
     const x = snap.data(), s = S();
     if (typeof x.name === "string") s.settings.name = x.name;
     if (Array.isArray(x.hens) && x.hens.length) s.hens = x.hens.filter(h => h && DAY_RE.test(h.from) && h.n > 0);
+    // Eierfarben und Ställe: was hier gerade bearbeitet und noch nicht gesendet ist, nicht überschreiben
+    if (!pendingFields.has("colors")) {
+      const cols = Array.isArray(x.colors) ? x.colors.filter(c => c && c.id).map(HB.cleanColor) : [];
+      if (cols.length) s.colors = cols;
+      else if (!snap.metadata.fromCache) queueField("colors", s.colors); // Stall von vor dem Update: einmal hochladen
+    }
+    if (!pendingFields.has("groups")) {
+      if (Array.isArray(x.groups)) s.groups = x.groups.filter(g => g && g.id).map(HB.cleanGroup);
+      else if (!snap.metadata.fromCache && s.groups.length) queueField("groups", s.groups);
+    }
+    if (!pendingFields.has("stamms")) {
+      if (Array.isArray(x.stamms)) s.stamms = x.stamms.filter(g => g && g.id).map(HB.cleanStamm);
+      else if (!snap.metadata.fromCache && s.stamms.length) queueField("stamms", s.stamms);
+    }
     stallInfo = { owner: x.owner, members: x.members || [], memberInfo: x.memberInfo || {} };
     if (!s.hens.length) s.hens = [{ from: HB.todayKey(), n: 6 }];
     if (!user || !stallInfo.members.includes(user.uid)) return lost();
@@ -422,6 +449,7 @@ async function logout(silent) {
   const fresh = HB.blank(); fresh.settings.welcomed = true; fresh.settings.name = name;
   HB.S = fresh; HB.save();
   pendingNotes.clear(); noteTimers.forEach(t => clearTimeout(t)); noteTimers.clear();
+  pendingFields.clear(); fieldTimers.forEach(t => clearTimeout(t)); fieldTimers.clear();
   await signOut(auth).catch(() => {});
   if (!silent) HB.toast("Abgemeldet – deine Daten bleiben im Konto gespeichert");
 }
@@ -434,6 +462,24 @@ function sendNote(k) {
   setDoc(dayRef(k), { n }, { merge: true }).catch(fail);
   pendingNotes.delete(k);
 }
+function sendField(key) {
+  clearTimeout(fieldTimers.get(key)); fieldTimers.delete(key);
+  if (!pendingFields.has(key) || !stallId) return;
+  const v = pendingFields.get(key); pendingFields.delete(key);
+  updateDoc(stallRef(), { [key]: v }).catch(fail);
+}
+function queueField(key, v) {
+  pendingFields.set(key, JSON.parse(JSON.stringify(v)));
+  clearTimeout(fieldTimers.get(key));
+  fieldTimers.set(key, setTimeout(() => sendField(key), 800));
+}
+function flushAll() {
+  for (const k of [...pendingNotes.keys()]) sendNote(k);
+  for (const k of [...pendingFields.keys()]) sendField(k);
+}
+// App wird verlassen oder ins Hintergrund geschoben: Offenes sofort senden
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && stallId) flushAll(); });
+
 const cloudImpl = {
   inc(k, c, d) { if (DAY_RE.test(k)) setDoc(dayRef(k), { e: { [c]: increment(d) } }, { merge: true }).catch(fail); },
   note(k, n) {
@@ -443,6 +489,10 @@ const cloudImpl = {
     noteTimers.set(k, setTimeout(() => sendNote(k), 800));
   },
   noteFlush() { for (const k of [...pendingNotes.keys()]) sendNote(k); },
+  flush() { flushAll(); },
+  colors(v) { queueField("colors", v); },
+  groups(v) { queueField("groups", v); },
+  stamms(v) { queueField("stamms", v); },
   hens(h) { updateDoc(stallRef(), { hens: h }).catch(fail); },
   name(v) { clearTimeout(nameTimer); nameTimer = setTimeout(() => updateDoc(stallRef(), { name: v }).catch(fail), 800); },
   brood(b) { setDoc(broodRef(b.id), cleanBrood(b)).catch(fail); },
@@ -457,7 +507,7 @@ const cloudImpl = {
       bs.forEach(d => { if (!s.broods.some(x => x.id === d.id)) ops.push(b => b.delete(d.ref)); });
       for (const k of Object.keys(s.days)) if (DAY_RE.test(k)) { const r = cleanDay(s.days[k]); ops.push(b => b.set(dayRef(k), r)); }
       for (const br of s.broods) ops.push(b => b.set(broodRef(br.id), cleanBrood(br)));
-      ops.push(b => b.update(stallRef(), { hens: s.hens, name: s.settings.name || "Hühnerbuch" }));
+      ops.push(b => b.update(stallRef(), { hens: s.hens, name: s.settings.name || "Hühnerbuch", colors: s.colors, groups: s.groups, stamms: s.stamms }));
       await commitChunks(ops);
     } catch (e) { fail(e); }
   },
@@ -468,7 +518,7 @@ const cloudImpl = {
       const ops = [];
       ds.forEach(d => ops.push(b => b.delete(d.ref)));
       bs.forEach(d => ops.push(b => b.delete(d.ref)));
-      ops.push(b => b.update(stallRef(), { hens: s.hens }));
+      ops.push(b => b.update(stallRef(), { hens: s.hens, colors: s.colors, groups: s.groups, stamms: s.stamms }));
       await commitChunks(ops);
     } catch (e) { fail(e); }
   },
@@ -535,7 +585,7 @@ document.addEventListener("click", async e => {
       .then(() => HB.toast("Entfernt"), fail);
   } else if (act === "cl-logout") {
     if (!confirm("Wirklich abmelden?\n\nDeine Daten bleiben im Konto gespeichert. Danach musst du dich mit E-Mail und Passwort neu anmelden.")) return;
-    cloudImpl.noteFlush();
+    flushAll();
     await logout(false);
   }
 });

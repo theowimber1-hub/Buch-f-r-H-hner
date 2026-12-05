@@ -29,13 +29,13 @@ ob `main` / `/ (root)` eingestellt ist, sonst neu einschalten und **Save** klick
 ---
 
 ## Einmalig: Konten einrichten (Papa + Oma)
-**Vorher:** Bei Papa unter **Stall → Backup teilen** ein Backup an dich schicken (Sicherheit).
+**Vorher:** Bei Papa unter **⚙️ (oben rechts) → Backup teilen** ein Backup an dich schicken (Sicherheit).
 
 **Papa:**
 1. App **zweimal mit Internet** öffnen. Beim zweiten Mal erscheint *„Neu: Hühnerbuch auf mehreren Handys“*.
 2. **Konto erstellen**: seine E-Mail-Adresse und ein neues Passwort (zweimal). Aufschreiben!
 3. Seine bisherigen Einträge werden automatisch übernommen. Kurz prüfen, ob alles da ist.
-4. **Stall → Gemeinsam nutzen → Jemanden einladen** → per WhatsApp an Oma schicken.
+4. **⚙️ (oben rechts) → Gemeinsam nutzen → Jemanden einladen** → per WhatsApp an Oma schicken.
 
 **Oma:**
 1. In WhatsApp auf den Link tippen. Öffnet er sich in WhatsApp selbst: **⋮ → In Chrome öffnen**.
@@ -44,7 +44,7 @@ ob `main` / `/ (root)` eingestellt ist, sonst neu einschalten und **Save** klick
 4. Test: Oma trägt ein Ei ein → bei Papa taucht es nach ein paar Sekunden auf.
 
 Der Link gilt **7 Tage** und nur **für eine Person**. Für weitere Personen einfach einen neuen Link erstellen.
-Wer das Hühnerbuch angelegt hat (Papa), kann unter **Stall → Gemeinsam nutzen** jemanden wieder **entfernen**.
+Wer das Hühnerbuch angelegt hat (Papa), kann unter **⚙️ → Gemeinsam nutzen** jemanden wieder **entfernen**.
 
 **Passwort vergessen?** Im Anmeldefenster auf *„Ich habe schon ein Konto“* → *„Passwort vergessen?“*.
 Google schickt dann eine E-Mail zum Zurücksetzen.
@@ -67,30 +67,75 @@ Google schickt dann eine E-Mail zum Zurücksetzen.
    WhatsApps eigenem Fenster, über **⋮ → In Chrome öffnen** wechseln. Nur Chrome kann „App installieren“).
 3. Menü **⋮** (oben rechts) → **App installieren** bzw. **Zum Startbildschirm hinzufügen**.
 4. Die App über das **Hühnerbuch-Symbol** öffnen → **Ich habe schon ein Konto** → mit E-Mail und Passwort
-   anmelden. Alle Daten sind sofort wieder da. (Ohne Konto: **Stall → Backup wiederherstellen**.)
+   anmelden. Alle Daten sind sofort wieder da. (Ohne Konto: **⚙️ → Backup wiederherstellen**.)
 5. Zum Testen den **Flugmodus** einschalten und die App öffnen. Sie läuft trotzdem.
 6. Erst dann (wenn gewünscht) wieder auf **privat** stellen.
 
 Immer über das Symbol öffnen, nicht über den Link in Chrome. Beides teilt sich dieselben Daten,
-aber das Symbol fühlt sich wie eine richtige App an.
+aber das Symbol fühlt sich wie eine richtige App an. Im Browser zeigt die App oben einen Knopf
+**„Installieren“**, solange sie noch nicht installiert ist.
+
+### App ist nach einem Neustart oder nach dem Schließen des Tabs „weg“
+Dann war sie meist nicht richtig installiert, sondern nur in einem Chrome-Tab offen.
+Die Hilfe steht auch in der App unter **⚙️ → App auf dem Handy**.
+1. Link in **Chrome** öffnen – nicht im WhatsApp-Browser (dann **⋮ → In Chrome öffnen**), nicht im Inkognito-Tab.
+2. **⋮ → App installieren** (oder „Zum Startbildschirm hinzufügen“ → **Installieren**) und warten,
+   bis Chrome meldet, dass die App installiert ist.
+3. **Xiaomi/Redmi/Poco, Huawei/Honor, Oppo/Realme, Vivo:** Einstellungen → Apps → Chrome → Berechtigungen →
+   **„Verknüpfungen auf dem Startbildschirm“** erlauben, dann nochmal installieren.
+4. Auch in der **App-Übersicht** (vom Startbildschirm nach oben wischen) nach „Hühnerbuch“ suchen.
+5. **Samsung:** Links aus WhatsApp öffnen sich dort oft im **Samsung-Browser (Samsung Internet)** statt in Chrome.
+   Dort installiert man über **☰ → „Seite hinzufügen zu“ → „Startbildschirm“**. Samsung Internet und Chrome speichern
+   getrennt – immer dasselbe Symbol benutzen (mit Konto egal: einfach anmelden). Steht das Symbol nur in der
+   App-Übersicht: lange auf den Startbildschirm drücken → Einstellungen → „Neue Apps zum Startbildschirm hinzufügen“.
+6. **iPhone:** in Safari **Teilen → „Zum Home-Bildschirm“**.
+
+Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweiligen Browser.
 
 ---
 
 ## Was die App kann
-- **Eintragen:** Eier pro Tag nach Farbe (Cremefarben, Hellbraun, Braun, Dunkelbraun, Grün) mit +/−.
-  Mit ‹ › lassen sich auch vergessene Tage nachtragen. Dazu gibt es eine Notiz pro Tag
-  (Mauser, Glucke, Windei …). Alles wird sofort gespeichert.
-- **Kalender:** Monatsübersicht. Je dunkler ein Tag, desto mehr Hennen haben gelegt.
-  Ein Punkt bedeutet, dass es zu dem Tag eine Notiz gibt. Tippt man auf einen Tag, öffnet er sich.
+- **Eintragen:** Eier pro Tag nach Farbe mit +/−. Der Korb oben füllt sich mit Eiern in den
+  eingetragenen Farben (bei mehr als 10 Eiern anteilig). Mit ‹ › lassen sich auch vergessene Tage
+  nachtragen. Dazu gibt es eine Notiz pro Tag (Mauser, Glucke, Windei …). Alles wird sofort gespeichert.
+- **Eierfarben bearbeiten:** Beim Eintragen auf **✎ Farben**. Farben umbenennen, Farbton wählen
+  (Vorschläge oder eigene Farbe), Reihenfolge ändern (↑), neue Farben hinzufügen oder entfernen.
+  Zu jeder Farbe gibt es ein Notizfeld (z. B. welche Rasse sie legt) – die Notiz steht beim Eintragen
+  klein unter dem Namen. Entfernte Farben mit bisherigen Eiern bleiben in Kalender und Statistik.
+- **Kalender:** Monatsübersicht. Je voller ein Kästchen (grün), desto mehr Hennen haben gelegt –
+  ganz voll heißt: jede Henne ein Ei. Ein Punkt bedeutet, dass es zu dem Tag eine Notiz gibt.
+  Tippt man auf einen Tag, öffnet er sich.
 - **Statistik:** Eier pro Jahr und Monat, Ø pro Tag, Legeleistung in %, bester Tag,
-  Verteilung der Eierfarben und Eier pro Henne und Jahr.
-- **Stall:** Brutkalender, Name, Anzahl Hennen (gilt ab dem Tag der Änderung),
-  **Gemeinsam nutzen** (wer dabei ist, einladen, entfernen, Abmelden), Datensicherung, Export als Tabelle für Excel.
-- **Brutkalender:** Unter *Stall → Neue Brut eintragen* gibt man Glucke, Anzahl Eier und
-  Brutbeginn an. Die App zählt die 21 Tage mit und zeigt die Termine zum Schieren
-  (Tag 7 und 18) sowie den Schlupf. Solange eine Brut läuft, steht oben beim Eintragen
-  ein Hinweis, an wichtigen Tagen gelb. Am Ende trägt man ein, wie viele Küken
-  geschlüpft sind. Abgeschlossene Bruten bleiben als Liste erhalten.
+  Anteil der Eierfarben in % (darunter klein die Anzahl Eier) und Eier pro Henne und Jahr.
+- **Stall:** Oben stehen Reiter für jeden Stall (*Stall 1 · Stall 2 · … · + Stall*). Alles darunter gilt
+  nur für den gewählten Stall: die **Hennen** (mit Namen und/oder Nummer eintragen, ändern, in einen anderen
+  Stall verschieben, entfernen; nummerierte Hennen auch auf einmal, z. B. Nr. 1 bis 10) und der **Name des
+  Stalls**. Gehört eine Henne zu einem Zuchtstamm, steht sein Name klein neben ihr (eingeteilt wird unter
+  *Brut → Zuchtstämme*). Die Eier werden weiterhin für das ganze Hühnerbuch gezählt, nicht pro Stall.
+- **⚙️ Einstellungen** (Zahnrad oben rechts): Name des Hühnerbuchs, **Hennen insgesamt** (alle Ställe
+  zusammen, zählt für die Legeleistung; gilt ab heute, über *„Anzahl für frühere Zeiten ändern“* auch
+  rückwirkend), **Hell/Dunkel**-Darstellung (gilt pro Handy),
+  **Gemeinsam nutzen** (wer dabei ist, einladen, entfernen, Abmelden), Datensicherung,
+  Export als Tabelle für Excel, Hilfe zum Installieren.
+- **Brut** (eigener Bereich unten in der Leiste, vor *Stall*): Oben steht wie beim Stall für **jede laufende
+  Brut ein eigener Reiter** (*Berta · Tag 10 · Brutkasten · Tag 0 · … · + Brut*); ist der Tag gelb, steht heute
+  etwas an. Antippen zeigt alles zu dieser einen Brut. Darunter eine Zeile mit *Frühere · Auswertung · Zuchtstämme*.
+  - **Eine Brut:** *+ Brut* → Glucke oder Brutkasten, Anzahl Eier, Brutbeginn, **Tierart**
+    (Huhn 21 Tage, Zwerghuhn 20, Wachtel 17, Ente/Pute 28, Gans 30, Warzenente 35 oder *andere* mit eigener
+    Tageszahl) und optional ein **Zuchtstamm**. Die App zählt die Tage mit und zeigt die Termine zum Schieren
+    (nach etwa einem Drittel und 3 Tage vor dem Schlupf – beim Huhn Tag 7 und 18) sowie den Schlupf.
+    Beim Schieren zählt man mit − / + die **unbefruchteten (klaren)** und die **abgestorbenen** Eier;
+    darunter steht, wie viele noch im Nest sind. Mit *Brut beenden* trägt man die **geschlüpften Küken** ein.
+    Solange eine Brut läuft, steht oben beim Eintragen ein Hinweis (an wichtigen Tagen gelb), ein Tipp darauf
+    öffnet genau diese Brut. Über **ändern** lässt sich alles später korrigieren.
+  - **Frühere:** alle abgeschlossenen Bruten. Antippen öffnet die Brut mit ihren Quoten (Küken, Schlupf,
+    befruchtet, was aus den Eiern wurde); sie hat dann solange auch oben einen Reiter.
+  - **Auswertung:** Quoten über alle abgeschlossenen Bruten – **befruchtet**, **Schlupf von allen Eiern**,
+    **Schlupf von den befruchteten**, Anzahl Küken – und ein Balken, was aus den Eiern wurde (geschlüpft,
+    abgestorben, im Ei geblieben, unbefruchtet). Darunter der Vergleich nach Zuchtstamm, nach Glucke/Brutkasten,
+    nach Tierart und nach Jahr (sobald es mehrere gibt) und jede Brut einzeln.
+  - **Zuchtstämme:** Stamm anlegen mit Name, **Hahn**, Hennen (aus den Ställen antippen) und Notiz
+    (z. B. Zuchtziel). Bei jedem Stamm steht, wie viele Bruten und Küken er gebracht hat.
 - **Schnelleintrag:** **Lange auf das App-Symbol drücken** → *+1 Hellbraun*, *+1 Grün*
   oder *+1 Creme*. Das Ei wird sofort für heute eingetragen. Wer sich vertippt, nimmt es in der App
   mit − wieder weg. Tipp: Den Eintrag kann man aus dem Menü auch direkt als eigenes
@@ -98,11 +143,11 @@ aber das Symbol fühlt sich wie eine richtige App an.
 
 ## Datensicherung
 **Mit Konto** sind die Daten im Konto gesichert: Neues Handy oder gelöschte Chrome-Daten sind kein Problem,
-einfach neu anmelden. Ein Backup als Datei (**Stall → Backup teilen**) schadet trotzdem nicht.
+einfach neu anmelden. Ein Backup als Datei (**⚙️ → Backup teilen**) schadet trotzdem nicht.
 
 **Ohne Konto** liegen die Daten nur im Speicher von Chrome auf dem Handy und gehen verloren, wenn
 Website-Daten gelöscht werden oder das Handy gewechselt wird. Dann ab und zu ein Backup verschicken;
-die App erinnert daran nach 30 Tagen. Wiederherstellen über **Stall → Backup wiederherstellen**.
+die App erinnert daran nach 30 Tagen. Wiederherstellen über **⚙️ → Backup wiederherstellen**.
 
 ⚠️ **„Alle Daten löschen“** und **„Backup wiederherstellen“** wirken mit Konto auf **allen** Handys im Hühnerbuch.
 
