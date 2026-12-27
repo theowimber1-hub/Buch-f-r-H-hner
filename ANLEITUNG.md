@@ -109,33 +109,45 @@ Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweili
   Anteil der Eierfarben in % (darunter klein die Anzahl Eier) und Eier pro Henne und Jahr.
 - **Stall:** Oben stehen Reiter für jeden Stall (*Stall 1 · Stall 2 · … · + Stall*). Alles darunter gilt
   nur für den gewählten Stall: die **Hennen** (mit Namen und/oder Nummer eintragen, ändern, in einen anderen
-  Stall verschieben, entfernen; nummerierte Hennen auch auf einmal, z. B. Nr. 1 bis 10) und der **Name des
-  Stalls**. Gehört eine Henne zu einem Zuchtstamm, steht sein Name klein neben ihr (eingeteilt wird unter
-  *Brut → Zuchtstämme*). Die Eier werden weiterhin für das ganze Hühnerbuch gezählt, nicht pro Stall.
-- **⚙️ Einstellungen** (Zahnrad oben rechts): Name des Hühnerbuchs, **Hennen insgesamt** (alle Ställe
-  zusammen, zählt für die Legeleistung; gilt ab heute, über *„Anzahl für frühere Zeiten ändern“* auch
-  rückwirkend), **Hell/Dunkel**-Darstellung (gilt pro Handy),
+  Stall verschieben, entfernen; nummerierte Hennen auch auf einmal, z. B. Nr. 1 bis 10). Den **Namen des
+  Stalls** ändert man über den Stift *✏️ Name* neben der Überschrift; dort steht auch *Stall löschen*. Gehört eine Henne zu einem Zuchtstamm, steht sein Name klein neben ihr (eingeteilt wird unter
+  *Brut → Stämme*). Die Eier werden weiterhin für das ganze Hühnerbuch gezählt, nicht pro Stall.
+  Ganz unten steht **Hennen für die Legeleistung** – die Anzahl **dieses Stalls**. Die Legeleistung rechnet mit
+  allen Ställen zusammen (steht darunter). Mit − / + ändert man die Anzahl ab heute. Mit **„Auch rückwirkend
+  ändern“** sieht man, wie viele Hennen in welchem Zeitraum gezählt haben, kann jeden Zeitraum mit − / +
+  korrigieren oder eine Anzahl **von … bis …** eintragen („bis“ leer = bis heute) – z. B. wenn man sich
+  verzählt hat oder eine Henne vom 1. bis 20. Mai gebrütet und nicht gelegt hat. Statistik, Kalender und
+  Legeleistung rechnen sofort neu. Sind im Stall mehr oder weniger Hennen eingetragen als gezählt werden,
+  zeigt ein Hinweis das an und bietet an, die Zahl zu übernehmen.
+- **⚙️ Einstellungen** (Zahnrad oben rechts): Name des Hühnerbuchs, **Hennen insgesamt** (Summe aller Ställe,
+  geändert wird im Stall), **Hell/Dunkel**-Darstellung (gilt pro Handy),
   **Gemeinsam nutzen** (wer dabei ist, einladen, entfernen, Abmelden), Datensicherung,
   Export als Tabelle für Excel, Hilfe zum Installieren.
 - **Brut** (eigener Bereich unten in der Leiste, vor *Stall*): Oben steht wie beim Stall für **jede laufende
   Brut ein eigener Reiter** (*Berta · Tag 10 · Brutkasten · Tag 0 · … · + Brut*); ist der Tag gelb, steht heute
-  etwas an. Antippen zeigt alles zu dieser einen Brut. Darunter eine Zeile mit *Frühere · Auswertung · Zuchtstämme*.
-  - **Eine Brut:** *+ Brut* → Glucke oder Brutkasten, Anzahl Eier, Brutbeginn, **Tierart**
-    (Huhn 21 Tage, Zwerghuhn 20, Wachtel 17, Ente/Pute 28, Gans 30, Warzenente 35 oder *andere* mit eigener
-    Tageszahl) und optional ein **Zuchtstamm**. Die App zählt die Tage mit und zeigt die Termine zum Schieren
-    (nach etwa einem Drittel und 3 Tage vor dem Schlupf – beim Huhn Tag 7 und 18) sowie den Schlupf.
-    Beim Schieren zählt man mit − / + die **unbefruchteten (klaren)** und die **abgestorbenen** Eier;
-    darunter steht, wie viele noch im Nest sind. Mit *Brut beenden* trägt man die **geschlüpften Küken** ein.
+  etwas an. Darunter eine Zeile mit *Sammeln · Frühere · Auswertung · Stämme*.
+  - **Sammeln:** Bruteier je Stamm sammeln, **bis zu 21 Tage** (gezählt ab dem ältesten Ei). *+ Eier eintragen* →
+    Datum, Anzahl, Gewicht in Gramm (kann leer bleiben). Eier mit verschiedenem Gewicht einzeln eintragen; nach
+    *Hinzufügen* kann gleich das nächste gewogen werden. Man sieht je Stamm den Sammeltag, die Anzahl und das
+    Durchschnittsgewicht. Ein Tipp auf einen Eintrag ändert oder entfernt ihn. Am letzten Tag kommt beim
+    Eintragen ein gelber Hinweis. Die Bruteier zählen **nicht** zusätzlich in der Statistik.
+  - **Eine Brut:** *Eier einlegen und Brut starten* (oder *+ Brut*) → Glucke oder Brutkasten, Brutbeginn,
+    **Tierart** (bestimmt die Brutdauer, bei *andere* selbst eingeben) und **je Stamm Anzahl und Gewicht**.
+    Gesammelte Eier sind schon eingetragen; beim Start wird die Sammlung dieser Stämme geleert. In einer Brut
+    können also Eier aus mehreren Stämmen liegen, oder welche *ohne Stamm*.
+    Während der Brut trägt man bei jedem Stamm ein: **befruchtet** (nach dem 1. Schieren, Huhn: Tag 7),
+    **am Leben** (nach dem 2. Schieren, Huhn: Tag 18) und **geschlüpft**. Die Quoten stehen sofort darunter.
     Solange eine Brut läuft, steht oben beim Eintragen ein Hinweis (an wichtigen Tagen gelb), ein Tipp darauf
-    öffnet genau diese Brut. Über **ändern** lässt sich alles später korrigieren.
-  - **Frühere:** alle abgeschlossenen Bruten. Antippen öffnet die Brut mit ihren Quoten (Küken, Schlupf,
-    befruchtet, was aus den Eiern wurde); sie hat dann solange auch oben einen Reiter.
-  - **Auswertung:** Quoten über alle abgeschlossenen Bruten – **befruchtet**, **Schlupf von allen Eiern**,
-    **Schlupf von den befruchteten**, Anzahl Küken – und ein Balken, was aus den Eiern wurde (geschlüpft,
-    abgestorben, im Ei geblieben, unbefruchtet). Darunter der Vergleich nach Zuchtstamm, nach Glucke/Brutkasten,
-    nach Tierart und nach Jahr (sobald es mehrere gibt) und jede Brut einzeln.
-  - **Zuchtstämme:** Stamm anlegen mit Name, **Hahn**, Hennen (aus den Ställen antippen) und Notiz
-    (z. B. Zuchtziel). Bei jedem Stamm steht, wie viele Bruten und Küken er gebracht hat.
+    öffnet genau diese Brut. Mit *Brut beenden* wandert sie zu *Frühere*. Über **ändern** lässt sich alles
+    korrigieren, mit *Brut wieder öffnen* läuft sie weiter.
+  - **Frühere:** alle abgeschlossenen Bruten. Antippen öffnet die Brut mit ihren Quoten, auch je Stamm.
+  - **Auswertung:** Quoten über alle abgeschlossenen Bruten: **befruchtet** (von den eingelegten Eiern),
+    **am Leben** nach dem 2. Schieren (von den befruchteten), **Schlupf** von den befruchteten und von allen
+    Eiern. Darunter der Vergleich nach Zuchtstamm (mit Durchschnittsgewicht), nach Glucke/Brutkasten, nach
+    Tierart und nach Jahr (sobald es mehrere gibt) und jede Brut einzeln.
+  - **Stämme:** Drei Zuchtstämme sind vorbereitet (*Stamm 1* bis *Stamm 3*). Über *ändern* bekommen sie Name,
+    **Hahn**, Hennen (aus den Ställen antippen) und Notiz; weitere lassen sich anlegen. Gibt es schon ein oder
+    zwei eigene Stämme, füllt *Auf 3 Stämme auffüllen* den Rest auf. Bei jedem Stamm stehen seine Quoten.
 - **Schnelleintrag:** **Lange auf das App-Symbol drücken** → *+1 Hellbraun*, *+1 Grün*
   oder *+1 Creme*. Das Ei wird sofort für heute eingetragen. Wer sich vertippt, nimmt es in der App
   mit − wieder weg. Tipp: Den Eintrag kann man aus dem Menü auch direkt als eigenes

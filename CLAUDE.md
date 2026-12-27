@@ -23,9 +23,9 @@ Auf Windows und Mac wird in einem Klon dieses Repos gearbeitet:
 - Eier pro Tag nach Farbe zählen, mit Notiz pro Tag. Die Eierfarben sind seit v6 frei bearbeitbar
   (Name, Farbton, Notiz, Reihenfolge); Standard: Creme, Hellbraun, Braun, Dunkelbraun, Grün.
 - Kalender (Monatsübersicht, Füllstand = Legeleistung), Statistik (Jahr/Monat, Legeleistung, Farben in %,
-  Eier pro Henne und Jahr), eigener Bereich „Brut“ (Brutdauer je Tierart, Schieren mit unbefruchteten/
-  abgestorbenen Eiern, Schlupf, Quoten, Zuchtstämme).
-- Hennenanzahl mit Verlauf (auch rückwirkend änderbar), Ställe/Gruppen mit Hennen (Name und/oder Nummer).
+  Eier pro Henne und Jahr), eigener Bereich „Brut“ (Bruteier sammeln mit Gewicht, Brutdauer je Tierart,
+  Schieren und Schlupf je Stamm, Quoten, Zuchtstämme).
+- Hennenanzahl je Stall mit Verlauf (auch rückwirkend, Zeitraum von–bis), Summe = Legeleistung; Ställe/Gruppen mit Hennen (Name und/oder Nummer).
 - Hell/Dunkel-Darstellung (pro Handy).
 - Backup/Wiederherstellung als JSON, Export als CSV für Excel.
 - Schnelleintrag über App-Shortcuts (langes Drücken aufs Symbol → `?add=<farbe>`).
@@ -53,7 +53,7 @@ CLAUDE.md              ← diese Datei
 - **Datenhaltung lokal:** `localStorage`, Schlüssel `huehnerbuch.v1`. Struktur:
   `{ v: 1, settings: { name, welcomed, lastBackup }, hens: [{ from: "YYYY-MM-DD", n }],
   days: { "YYYY-MM-DD": { e: { <farbId>: anzahl }, n: "Notiz" } }, broods: [{ id, name, eggs, start, end, chicks }],
-  colors: [{ id, name, hex, note, off? }], groups: [{ id, name, hens: [{ id, name, nr }] }], stamms: [...],
+  colors: [{ id, name, hex, note, off? }], groups: [{ id, name, hens: [{ id, name, nr }], counts?: [{ from, n }] }], stamms: [...],
   cloud?: { uid, stall } }`. `cloud` ist gesetzt, sobald dieses Handy mit einem Konto verbunden ist.
   Hennenanzahl ist zeitabhängig (`hens` gilt jeweils ab `from`, der früheste Eintrag gilt auch „von Anfang an“),
   damit alte Statistiken stimmen. `colors` und `groups` kamen in v6 dazu und sind optional: `normalize()` ergänzt
@@ -62,21 +62,38 @@ CLAUDE.md              ← diese Datei
   Eier werden fürs ganze Hühnerbuch gezählt, **nicht pro Stall** – `groups` ist ein Verzeichnis der Hennen.
   Der Stall-Tab zeigt oben Reiter je Stall, darunter nur die Hennen des gewählten Stalls.
   Bruten gehören zum ganzen Hühnerbuch und stehen im eigenen Tab „Brut“: oben ein Reiter je laufender Brut
-  (+ geöffnete frühere Brut) und „+ Brut“, darunter Chips Frühere · Auswertung · Zuchtstämme. `UI.brut` ist
-  eine Brut-id oder `neu`/`frueher`/`auswertung`/`staemme` (`brutDefault()` = erste laufende Brut). Brut: `{ id, name, eggs, start, end, chicks, clear, dead, art, days?, stamm }` – `clear`/`dead`
+  (+ geöffnete frühere Brut) und „+ Brut“, darunter Chips Sammeln · Frühere · Auswertung · Stämme. `UI.brut` ist
+  eine Brut-id oder `neu`/`sammeln`/`frueher`/`auswertung`/`staemme` (`brutDefault()`: erste laufende Brut, sonst Sammeln bzw. Frühere). Brut: `{ id, name, eggs, start, end, chicks, clear, dead, art, days?, stamm, lots? }` – `clear`/`dead`
   = beim Schieren aussortiert (unbefruchtet/abgestorben), `art` = Tierart aus `ARTEN` (Brutdauer; `eigen` → `days`),
+  **Posten je Stamm (seit v7):** `lots: [{ s: stamm-id|null, n: Stammname, e, g, f, a, c, ei? }]`: e = eingelegt, g = Ø Gewicht,
+  f = befruchtet nach dem 1. Schieren, a = am Leben nach dem 2., c = Küken (null = nicht eingetragen), ei = Eier aus der
+  Sammlung. Immer über `lotsOf(b)` lesen (macht aus alten Bruten einen Posten) und über `putLots()` schreiben (zieht
+  `eggs/clear/dead/chicks/stamm` als Summen für v6 nach). Regel e ≥ f ≥ a ≥ c: `lotError()`. Quoten: `sumLots()`.
+  Achtung: v6 kennt `lots` nicht und verwirft es, wenn es die Brut speichert → dann bleiben nur die Summen.
+  **Bruteier (seit v7):** `sammel: { <stamm-id>: { <ei-id>: { d, n, g } } }`, höchstens `COLLECT_DAYS` = 21 Tage vom ältesten
+  zum neuesten Ei. In Firestore als `broods/sammel-<stamm-id> { sammel: true, stamm, eier }` (deshalb keine neuen Regeln
+  nötig; v6 überspringt es, weil `start` fehlt), jedes Ei einzeln per merge. Beim Start der Brut wandern sie in `lot.ei`.
+  Ohne eigene Stämme zeigt die App `PREP_STAMMS` (feste ids `stamm1`–`stamm3`); `ensureStamms()` speichert sie beim ersten Benutzen.
+  `normalize()` läuft in `load()` ganz am Anfang des Skripts: Hilfen dafür als `function`, nicht als `const` – sonst
+  wirft es, und `load()` startet mit leeren Daten.
   `stamm` = id aus `stamms`. Ein altes Feld `stall` (v6-Zwischenstand) wird ignoriert, bleibt aber erhalten.
   `stamms: [{ id, name, hahn, hens: [hennen-id], note }]` (Zuchtstämme) wird wie `groups` als Feld im Stall-Dokument
   abgeglichen. Schiertage: `round(Dauer/3)` und `Dauer−3` (Huhn: 7 und 18). Ohne angelegten Stall wird ein virtueller „Stall 1“ gezeigt, der erst beim ersten
   Eintrag wirklich angelegt wird (`ensureGroup()`), damit zwei Handys nicht gleichzeitig Ställe anlegen.
-  Name des Hühnerbuchs und Hennen insgesamt (Legeleistung) stehen in ⚙️ Einstellungen.
+  **Hennenzahl je Stall (seit v7):** `groups[].counts` ist der Verlauf eines Stalls (wie `hens`; 0 erlaubt).
+  `hens` ist dann die daraus berechnete Summe (`recomputeTotal()`, mind. 1) – Statistik, Kalender, CSV und
+  ältere App-Versionen lesen weiter nur `hens`. Hat noch kein Stall `counts` (Daten von vor v7), gilt `hens`
+  als Zahl des ersten Stalls (`stallCounts()`); bei der ersten Änderung bekommen alle Ställe `counts`
+  (`putStallCounts()`). Zeitraum ändern: `countRange(list, von, bis, n)`; `BEGIN = "2000-01-01"` = von Anfang an.
+  Achtung: v6 kennt `counts` nicht und verwirft es, wenn es Ställe speichert → dann gilt wieder die Gesamtzahl.
+  Name des Hühnerbuchs und die Summe stehen in ⚙️; geändert wird unten im Stall-Tab (`stallHensBlock()`). Der Stallname wird nur über den Stift bearbeitet (`UI.gEdit`).
   Nur pro Handy (nicht abgeglichen): `huehnerbuch.theme` (light/dark/auto) und `huehnerbuch.ansicht`
   (gewählter Stall, ausgeblendeter Installations-Hinweis).
 - **Abgleich (sync.js):** Firebase-Projekt `huehnerbuch` (Spark-Tarif = kostenlos, Firestore in
   `europe-west3` Frankfurt, Anmeldung per E-Mail/Passwort; Konsole: https://console.firebase.google.com/project/huehnerbuch).
   Firestore:
   `users/{uid} { stall }` · `stalls/{id} { name, hens, colors, groups, stamms, owner, members[], memberInfo{uid:{email,joined}} }` ·
-  `stalls/{id}/days/{YYYY-MM-DD} { e, n }` · `stalls/{id}/broods/{id} { name, eggs, start, end, chicks, stall }` ·
+  `stalls/{id}/days/{YYYY-MM-DD} { e, n }` · `stalls/{id}/broods/{id} { name, eggs, start, end, chicks, clear, dead, art, days, stamm, lots }` ·
   `stalls/{id}/invites/{token} { by, expires }`. (Achtung, Namensgleichheit: Firestore-`stalls` = ein ganzes
   Hühnerbuch; die Ställe in der App sind `groups`.)
   Eier werden mit `increment()` gezählt, damit gleichzeitige Einträge von zwei Handys sich nicht überschreiben.
@@ -101,7 +118,7 @@ CLAUDE.md              ← diese Datei
   `MARKER`, an dem `sw.js` erkennt, dass eine Seite wirklich das Hühnerbuch ist. Wird er umbenannt,
   findet die App Papas Daten nicht mehr und der Service Worker übernimmt keine Updates.
   Bei einer Änderung des Datenformats: neuen Schlüssel einführen **und** Migration vom alten schreiben.
-- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v6`), wenn sich Dateien oder die
+- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v7`), wenn sich Dateien oder die
   `ASSETS`-Liste ändern. Neue Dateien auch in `ASSETS` eintragen.
 - **`firestore.rules` wird nicht automatisch veröffentlicht.** Nach einer Änderung den Inhalt in der
   Firebase-Konsole unter *Firestore Database → Regeln* einfügen und „Veröffentlichen“ klicken.

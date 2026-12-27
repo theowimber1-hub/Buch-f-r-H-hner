@@ -13,9 +13,14 @@
 //                                        stamms: Zuchtstämme [{ id, name, hahn, hens: [hennen-id], note }]
 //   stalls/{stallId}/days/{YYYY-MM-DD} { e: { <farbId>: anzahl }, n: "Notiz" }
 //   stalls/{stallId}/broods/{id}       { name, eggs, start, end, chicks, clear, dead, art, days, stamm, stall }
+//                                        lots: Posten je Stamm [{ s, n, e, g, f, a, c, ei? }] (siehe index.html), eggs/clear/dead/chicks
+//                                        sind dann die Summen daraus (für ältere App-Versionen)
 //                                        clear/dead = beim Schieren aussortiert (unbefruchtet/abgestorben),
 //                                        art = Tierart (Brutdauer; „eigen“ → days), stamm = id aus stamms,
 //                                        stall = alt (früher Zuordnung zum Stall), bleibt nur erhalten
+//   stalls/{stallId}/broods/sammel-{stammId} { sammel: true, stamm, eier: { <id>: { d, n, g } } }
+//                                        gesammelte Bruteier eines Stamms. Liegt bewusst bei den Bruten: dafür müssen die
+//                                        Regeln nicht geändert werden, und ältere App-Versionen überspringen es (kein start).
 //   stalls/{stallId}/invites/{token}   { by, expires }   – einmalig, 7 Tage gültig
 // Die Regeln dazu stehen in firestore.rules.
 
@@ -65,13 +70,15 @@ let nameTimer = null, lastInvite = null;
 const stallRef = () => doc(db, "stalls", stallId);
 const dayRef = k => doc(db, "stalls", stallId, "days", k);
 const broodRef = id => doc(db, "stalls", stallId, "broods", id);
+const sammelRef = sid => broodRef("sammel-" + sid);
+const sammelDoc = (sid, eier) => ({ sammel: true, stamm: sid, eier });
 const esc = HB.esc;
 const S = () => HB.S;
 function randomToken() {
   const b = crypto.getRandomValues(new Uint8Array(24));
   return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-function hasLocalData(s) { return Object.keys(s.days || {}).length > 0 || (s.broods || []).length > 0; }
+function hasLocalData(s) { return Object.keys(s.days || {}).length > 0 || (s.broods || []).length > 0 || Object.keys(s.sammel || {}).length > 0; }
 function cleanDay(r) {
   const e = {};
   for (const c in (r && r.e) || {}) if (r.e[c] > 0) e[c] = r.e[c];
@@ -80,7 +87,8 @@ function cleanDay(r) {
 function cleanBrood(b) {
   const n = v => Number.isInteger(v) && v >= 0 ? v : null, str = v => typeof v === "string" ? v.slice(0, 40) : null;
   return { name: typeof b.name === "string" ? b.name : "", eggs: b.eggs ?? null, start: b.start, end: b.end ?? null, chicks: b.chicks ?? null,
-           clear: n(b.clear) || 0, dead: n(b.dead) || 0, art: str(b.art) || "huhn", days: n(b.days), stamm: str(b.stamm), stall: str(b.stall) };
+           clear: n(b.clear) || 0, dead: n(b.dead) || 0, art: str(b.art) || "huhn", days: n(b.days), stamm: str(b.stamm), stall: str(b.stall),
+           ...(Array.isArray(b.lots) ? { lots: HB.cleanLots(b.lots) } : {}) };
 }
 function fail(e) {
   console.error(e);
@@ -319,6 +327,7 @@ async function keepLocal(sid, joined) {
       ops.push(b => b.set(dayRef(k), data, { merge: true }));
     }
     for (const br of s.broods) ops.push(b => b.set(broodRef(br.id), cleanBrood(br)));
+    for (const sid in s.sammel || {}) ops.push(b => b.set(sammelRef(sid), sammelDoc(sid, s.sammel[sid]), { merge: true }));
     await commitChunks(ops);
   } else {
     try { localStorage.setItem(BACKUP_KEY, JSON.stringify(s)); } catch (e) {}
@@ -367,6 +376,7 @@ async function createStall() {
   const ops = [];
   for (const k of Object.keys(s.days)) if (DAY_RE.test(k)) { const r = cleanDay(s.days[k]); ops.push(bb => bb.set(dayRef(k), r)); }
   for (const br of s.broods) ops.push(bb => bb.set(broodRef(br.id), cleanBrood(br)));
+  for (const sid in s.sammel || {}) ops.push(bb => bb.set(sammelRef(sid), sammelDoc(sid, s.sammel[sid])));
   await commitChunks(ops);
   return ref.id;
 }
@@ -421,7 +431,13 @@ function startListeners() {
     loaded.days = true; done(snap);
   }, lostOrFail));
   unsubs.push(onSnapshot(collection(db, "stalls", stallId, "broods"), opt, snap => {
-    S().broods = snap.docs.map(d => ({ id: d.id, ...cleanBrood(d.data()) })).filter(b => DAY_RE.test(b.start));
+    const broods = [], sammel = {};
+    snap.forEach(d => {
+      const x = d.data();
+      if (x.sammel === true) { const m = HB.cleanEggs(x.eier); if (typeof x.stamm === "string" && Object.keys(m).length) sammel[x.stamm] = m; }
+      else if (DAY_RE.test(x.start)) broods.push({ id: d.id, ...cleanBrood(x) });
+    });
+    S().broods = broods; S().sammel = sammel;
     loaded.broods = true; done(snap);
   }, lostOrFail));
 }
@@ -496,6 +512,10 @@ const cloudImpl = {
   hens(h) { updateDoc(stallRef(), { hens: h }).catch(fail); },
   name(v) { clearTimeout(nameTimer); nameTimer = setTimeout(() => updateDoc(stallRef(), { name: v }).catch(fail), 800); },
   brood(b) { setDoc(broodRef(b.id), cleanBrood(b)).catch(fail); },
+  // Bruteier: jedes Ei einzeln, damit zwei Handys gleichzeitig sammeln können
+  sammelSet(sid, eier) { setDoc(sammelRef(sid), sammelDoc(sid, eier), { merge: true }).catch(fail); },
+  sammelDel(sid, ids) { setDoc(sammelRef(sid), sammelDoc(sid, Object.fromEntries(ids.map(id => [id, deleteField()]))), { merge: true }).catch(fail); },
+  sammelDrop(sid) { deleteDoc(sammelRef(sid)).catch(fail); },
   broodDel(id) { deleteDoc(broodRef(id)).catch(fail); },
   // Backup wiederhergestellt: alles im Konto durch den Inhalt des Backups ersetzen
   async replaceAll() {
@@ -504,9 +524,11 @@ const cloudImpl = {
       const [ds, bs] = await Promise.all([getDocs(collection(db, "stalls", stallId, "days")), getDocs(collection(db, "stalls", stallId, "broods"))]);
       const ops = [];
       ds.forEach(d => { if (!s.days[d.id]) ops.push(b => b.delete(d.ref)); });
-      bs.forEach(d => { if (!s.broods.some(x => x.id === d.id)) ops.push(b => b.delete(d.ref)); });
+      const sammel = s.sammel || {}, keep = new Set([...s.broods.map(x => x.id), ...Object.keys(sammel).map(sid => "sammel-" + sid)]);
+      bs.forEach(d => { if (!keep.has(d.id)) ops.push(b => b.delete(d.ref)); });
       for (const k of Object.keys(s.days)) if (DAY_RE.test(k)) { const r = cleanDay(s.days[k]); ops.push(b => b.set(dayRef(k), r)); }
       for (const br of s.broods) ops.push(b => b.set(broodRef(br.id), cleanBrood(br)));
+      for (const sid in sammel) ops.push(b => b.set(sammelRef(sid), sammelDoc(sid, sammel[sid])));
       ops.push(b => b.update(stallRef(), { hens: s.hens, name: s.settings.name || "Hühnerbuch", colors: s.colors, groups: s.groups, stamms: s.stamms }));
       await commitChunks(ops);
     } catch (e) { fail(e); }
