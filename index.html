@@ -312,7 +312,8 @@ applyTheme();
   .brood + .brood { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 14px; }
   .brood .title { display: flex; align-items: baseline; gap: 8px; }
   .brood .title b { font-family: var(--serif); font-size: 18px; }
-  .brood .title .hint { flex: 1; }
+  .brood .title .hint { flex: 1; white-space: nowrap; }
+  .brood .title .linkbtn { flex: none; }
   .progress { position: relative; height: 12px; border-radius: 6px; background: var(--track); margin: 10px 0 4px; overflow: hidden; }
   .progress > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--moss); border-radius: 6px; }
   .progress > i { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--card); }
@@ -353,7 +354,7 @@ applyTheme();
   .eggday > .hint { flex: none; width: 88px; }
   .eggday .chip { padding: 6px 11px; font: inherit; font-size: 14px; }
   .eggform { margin-top: 10px; padding: 10px 12px 12px; background: var(--moss-l); border-radius: 12px; }
-  .egg3 { display: grid; grid-template-columns: 1.5fr .8fr 1fr; gap: 8px; }
+  .egg3 { display: grid; grid-template-columns: 1.5fr .95fr 1fr; gap: 8px; }
   .egg3 input { padding: 10px 8px; min-width: 0; }
   .egg3 input[type=text], .lotrow input[type=text] { min-height: 46px; width: 100%; }
   .lotrow { display: grid; grid-template-columns: 1fr 84px 84px; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px dashed var(--line); }
@@ -369,6 +370,31 @@ applyTheme();
   .lot3 .q { font-size: 13px; color: var(--ink2); margin-top: 3px; line-height: 1.3; min-height: 17px; }
   .lot3 .q div + div { margin-top: 4px; }
   .lot3 .q b { color: var(--ink); }
+  .egg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .egg2 input, .egg2 select { padding: 10px 8px; min-width: 0; width: 100%; min-height: 46px; }
+  input.nrin { font-family: var(--serif); font-weight: 700; font-size: 22px; }
+  .chip.big { background: var(--warn-bg); border-color: var(--warn-line); }
+  .pickrow { padding: 8px 0; border-top: 1px dashed var(--line); }
+  .pickrow .nm { margin-bottom: 6px; }
+  .pickrow .chip { padding: 6px 11px; font: inherit; font-size: 14px; }
+  .pickrow .chip:not(.on) { opacity: .6; border-style: dashed; }
+  .steps { margin: 12px 0; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .steps .chip:disabled { opacity: .45; cursor: default; }
+  .egggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
+  .eggt { border: 1px solid var(--line); background: var(--field); border-radius: 12px; padding: 7px 2px; cursor: pointer; color: inherit; font: inherit; line-height: 1.15; touch-action: manipulation; }
+  .eggt b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .eggt small { color: var(--muted); font-size: 11px; }
+  .eggt.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .eggt.out { background: var(--st-dead); border-color: var(--st-dead); color: #fff; }
+  .eggt.out b { text-decoration: line-through; }
+  .eggt.out small { color: #fff; }
+  .lot3 .f small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .lot3 div.f { font-size: 13px; font-weight: 600; }
+  .lotv { font-family: var(--serif); font-weight: 700; font-size: 22px; margin-top: 4px; }
+  .eggtab { margin-top: 6px; }
+  .er { display: grid; grid-template-columns: 28px 1fr 42px 50px 78px; gap: 5px; width: 100%; padding: 8px 0; border: 0; border-top: 1px dashed var(--line); background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; align-items: baseline; }
+  .er span { overflow-wrap: anywhere; hyphens: auto; min-width: 0; }
+  .er.head { color: var(--muted); font-size: 12px; cursor: default; border-top: 0; }
   input.bad { border-color: var(--comb) !important; }
   .stag { font-size: 12px; color: var(--accent-t); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; margin-left: 4px; white-space: nowrap; }
   .cnote { font-size: 14px; color: var(--ink2); white-space: pre-wrap; }
@@ -654,7 +680,7 @@ function cleanStamm(x) {
 }
 function blank() {
   return { v: 1, settings: { name: "Hühnerbuch", welcomed: false, lastBackup: null },
-           hens: [{ from: todayKey(), n: 6 }], days: {}, broods: [], sammel: {},
+           hens: [{ from: todayKey(), n: 6 }], days: {}, broods: [], sammel: {}, eier: {},
            colors: DEFAULT_COLORS.map(c => ({ ...c })), groups: [], stamms: [] };
 }
 function normalize(s) {
@@ -664,6 +690,10 @@ function normalize(s) {
   const sam = {};
   if (s.sammel && typeof s.sammel === "object") for (const id in s.sammel) { const m = cleanEggs(s.sammel[id]); if (Object.keys(m).length) sam[id] = m; }
   s.sammel = sam;
+  // Einzelne Eier je Brut (seit v8): { <brut-id>: { <ei-id>: { nr, s, d, g, f, a, c } } }
+  const ei = {};
+  if (s.eier && typeof s.eier === "object") for (const id in s.eier) if (s.eier[id] && typeof s.eier[id] === "object") ei[id] = cleanBrutEggs(s.eier[id]);
+  s.eier = ei;
   const cols = Array.isArray(s.colors) ? s.colors.filter(c => c && c.id).map(cleanColor) : [];
   s.colors = cols.length ? cols : DEFAULT_COLORS.map(c => ({ ...c }));
   s.groups = Array.isArray(s.groups) ? s.groups.filter(g => g && g.id).map(cleanGroup) : [];
@@ -816,23 +846,37 @@ const COLLECT_DAYS = 21; // so lange kann man je Stamm Bruteier sammeln
 // (als function, weil load() sie schon ganz am Anfang über normalize() braucht)
 function intIn(v, a, b) { return Number.isInteger(v) && v >= a && v <= b ? v : null; }
 function gramIn(v) { return typeof v === "number" && v >= 5 && v <= 250 ? Math.round(v * 10) / 10 : null; }
-// Gesammelte Eier: { <id>: { d: Datum, n: Anzahl, g: Gewicht je Ei oder null } }
+// Gesammelte Eier: { <id>: { d: Datum, n: Anzahl, g: Gewicht je Ei oder null, nr: Nummer auf dem Ei } }.
+// Seit v8 ist jeder Eintrag ein Ei mit Nummer (n = 1); ohne nr nur noch Einträge aus v7.
 function cleanEggs(m) {
   const o = {};
   if (m && typeof m === "object") for (const id of Object.keys(m).slice(0, 500)) {
     const x = m[id];
-    if (/^[a-z0-9]{1,40}$/i.test(id) && x && DAY_RE.test(x.d) && intIn(x.n, 1, 99)) o[id] = { d: x.d, n: x.n, g: gramIn(x.g) };
+    if (/^[a-z0-9]{1,40}$/i.test(id) && x && DAY_RE.test(x.d) && intIn(x.n, 1, 99)) o[id] = intIn(x.nr, 1, 99999) ? { d: x.d, n: 1, g: gramIn(x.g), nr: x.nr } : { d: x.d, n: x.n, g: gramIn(x.g) };
+  }
+  return o;
+}
+// Ei in einer Brut: nr = Nummer, s = Stamm-id (null = ohne), d = gelegt am (null = unbekannt), g = Gewicht,
+// f = befruchtet, a = nach dem 2. Schieren am Leben, c = geschlüpft (1 = ja, 0 = nein, null = noch nicht eingetragen)
+function cleanBrutEggs(m) {
+  const o = {}, bit = v => v === 0 || v === 1 ? v : null;
+  if (m && typeof m === "object") for (const id of Object.keys(m).slice(0, 5000)) {
+    const x = m[id];
+    if (/^[a-z0-9]{1,40}$/i.test(id) && x && typeof x === "object") o[id] = { nr: intIn(x.nr, 1, 99999), s: typeof x.s === "string" && x.s ? x.s.slice(0, 40) : null,
+      d: DAY_RE.test(x.d) ? x.d : null, g: gramIn(x.g), f: bit(x.f), a: bit(x.a), c: bit(x.c) };
   }
   return o;
 }
 // Eine Brut besteht aus Posten (b.lots), einer je Stamm: s = Stamm-id (null = ohne), n = Name des Stamms,
 // e = eingelegt, g = Ø Gewicht, f = befruchtet nach dem 1. Schieren, a = am Leben nach dem 2. Schieren,
-// c = geschlüpft (null = noch nicht eingetragen), ei = die Eier aus der Sammlung.
+// c = geschlüpft (null = noch nicht eingetragen), ei = die Eier aus der Sammlung (nur v7),
+// x = Summe aus einzeln nummerierten Eiern (S.eier); maßgeblich sind dann die Eier.
 function cleanLots(l) {
   return (Array.isArray(l) ? l : []).filter(x => x && intIn(x.e, 1, 9999)).slice(0, 60).map(x => {
     const o = { s: typeof x.s === "string" && x.s ? x.s.slice(0, 40) : null, n: typeof x.n === "string" ? x.n.slice(0, 40) : "",
       e: x.e, g: gramIn(x.g), f: intIn(x.f, 0, x.e), a: intIn(x.a, 0, x.e), c: intIn(x.c, 0, x.e) };
     if (x.ei) { const ei = cleanEggs(x.ei); if (Object.keys(ei).length) o.ei = ei; }
+    if (x.x) o.x = true;
     return o;
   });
 }
@@ -844,7 +888,7 @@ function ensureStamms() { if (!S.stamms.length) { S.stamms = PREP_STAMMS.map(x =
 
 const collected = sid => S.sammel[sid] || {};
 function eggInfo(m) {
-  const l = Object.entries(m || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  const l = Object.entries(m || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (a.nr || 0) - (b.nr || 0));
   let n = 0, gn = 0, gs = 0, lo = null, hi = null;
   l.forEach(x => { n += x.n; if (x.g != null) { gn += x.n; gs += x.g * x.n; lo = lo == null ? x.g : Math.min(lo, x.g); hi = hi == null ? x.g : Math.max(hi, x.g); } });
   return { l, n, gn, lo, hi, avg: gn ? gs / gn : null, from: l.length ? l[0].d : null, to: l.length ? l[l.length - 1].d : null };
@@ -862,6 +906,20 @@ const gRange = inf => inf.avg == null ? "" : `Ø ${fmtG(inf.avg)}${inf.hi > inf.
 
 // Posten einer Brut. Bruten von früher (nur Gesamtzahlen) werden als ein Posten gelesen.
 function lotsOf(b) {
+  const m = S.eier[b.id];
+  if (!m) return baseLots(b);
+  const base = Array.isArray(b.lots) ? b.lots : []; // nicht die alten Gesamtzahlen: die Eier stecken schon darin
+  const by = new Map();
+  eggList(b).forEach(x => { const k = x.s || ""; (by.get(k) || by.set(k, []).get(k)).push(x); });
+  const all = (l, k) => l.every(x => x[k] != null) ? l.reduce((n, x) => n + x[k], 0) : null;
+  const pos = k => { const i = stammList().findIndex(x => x.id === k); return i < 0 ? 999 : i; };
+  return [...by].sort((a, b) => pos(a[0]) - pos(b[0])).map(([k, xs]) => {
+    const was = base.find(l => (l.s || "") === k), st = k && stammById(k), ls = xs.map(eggLot), gs = xs.filter(x => x.g != null).map(x => x.g);
+    return { s: k || null, n: (st && st.name) || (was && was.n) || "", e: xs.length, g: gs.length ? gramIn(gs.reduce((a, g) => a + g, 0) / gs.length) : null,
+      f: all(ls, "f"), a: all(ls, "a"), c: all(ls, "c"), x: true };
+  }).concat(base.filter(l => !l.x && !by.has(l.s || "")));
+}
+function baseLots(b) {
   if (Array.isArray(b.lots) && b.lots.length) return b.lots;
   if (!(b.eggs > 0)) return [];
   const e = b.eggs, k = Math.min(b.clear || 0, e), d = Math.min(b.dead || 0, e - k);
@@ -871,7 +929,7 @@ function lotsOf(b) {
 const lotName = l => { const st = l.s && stammById(l.s); return st ? st.name || "Zuchtstamm" : l.n || "ohne Stamm"; };
 // Posten speichern und die Gesamtzahlen der Brut nachziehen (ältere App-Versionen kennen nur diese)
 function putLots(b, lots) {
-  b.lots = lots;
+  b.lots = lots = cleanLots(lots);
   const sum = f => lots.reduce((t, l) => t + f(l), 0);
   b.eggs = sum(l => l.e) || null;
   b.clear = sum(l => l.f == null ? 0 : l.e - l.f);
@@ -907,6 +965,59 @@ function sumLots(lots) {
   t.g = t.gn ? t.gs / t.gn : null;
   return t;
 }
+/* ---------- Einzelne Eier mit Nummer ---------- */
+const eggList = b => Object.entries(S.eier[b.id] || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => (a.nr || 1e9) - (b.nr || 1e9));
+// Ein Ei als Posten mit einem Ei, damit alle Quoten gleich gerechnet werden. Aussortiert = später auch 0.
+function eggLot(x) {
+  const f = x.f, a = f === 0 ? 0 : f == null ? null : x.a, c = a === 0 ? 0 : a == null ? null : x.c;
+  return { s: x.s, n: "", e: 1, g: x.g, f, a, c };
+}
+// Alle Nummern, die gerade auf Eiern stehen (Sammlung und laufende Bruten): nr → wo
+function openNrs(exceptId) {
+  const m = new Map(), add = (x, wo) => { if (x.nr && x.id !== exceptId) m.set(x.nr, m.has(x.nr) ? m.get(x.nr) + " und " + wo : wo); };
+  stammList().forEach(st => eggInfo(collected(st.id)).l.forEach(x => add(x, st.name)));
+  activeBroods().forEach(b => eggList(b).forEach(x => add(x, `Brut ${b.name || "Glucke"}`)));
+  return m;
+}
+const nextNr = () => Math.max(0, ...openNrs().keys()) + 1;
+// Einträge in einzelne Eier mit Nummer auflösen (Nummer behalten, sonst ab nr weiterzählen)
+function expandEggs(list, nr) {
+  return list.flatMap(x => Array.from({ length: x.nr ? 1 : x.n }, (_, i) => ({ id: i ? newId() : x.id, nr: x.nr || nr++, d: x.d || null, g: x.g })));
+}
+// Änderungen an Eiern speichern: ch = { <ei-id>: { geänderte Felder } }
+function setEggs(b, ch) {
+  const m = S.eier[b.id] = { ...S.eier[b.id] };
+  for (const id in ch) m[id] = { ...m[id], ...ch[id] };
+  Cloud.call("eggSet", b.id, ch); syncLots(b);
+}
+function syncLots(b) { // Summen in der Brut nachziehen, nur bei Änderung senden
+  const key = () => JSON.stringify([b.lots, b.eggs, b.clear, b.dead, b.chicks, b.stamm]), was = key();
+  putLots(b, lotsOf(b)); save();
+  if (key() !== was) Cloud.call("brood", b);
+}
+// Drei Schritte je Brut. Angetippt werden immer die Eier, die raus sind; „Fertig“ trägt den Rest als gut ein.
+const STEPS = [
+  { f: "f", n: "1. Schieren", no: "unbefruchtet", yes: "befruchtet", ask: "unbefruchtet (klar)" },
+  { f: "a", n: "2. Schieren", no: "abgestorben", yes: "am Leben", ask: "abgestorben" },
+  { f: "c", n: "Schlupf", no: "nicht geschlüpft", yes: "geschlüpft", ask: "nicht geschlüpft" },
+];
+const stepEggs = (l, i) => i === 0 ? l : l.filter(x => x.f === 1 && (i === 1 || x.a === 1));
+const stepDone = (l, i) => (i === 0 || stepDone(l, i - 1)) && stepEggs(l, i).every(x => x[STEPS[i].f] != null);
+function curStep(b, l) {
+  const open = [0, 1, 2].find(i => !stepDone(l, i)), max = open == null ? 2 : open;
+  return UI.stepB === b.id && UI.step != null ? Math.min(UI.step, max) : max;
+}
+const eggResult = x => x.f === 0 ? "unbefruchtet" : x.f == null ? "–" : x.a === 0 ? "abgestorben" : x.a == null ? "befruchtet" : x.c === 0 ? "nicht geschlüpft" : x.c == null ? "am Leben" : "geschlüpft";
+// Größenklassen in Gramm (Grenzen auf diesem Handy änderbar) und Lagerdauer bis zum Einlegen
+const eggLimits = () => { const l = Pref.get("eggLimits"); return Array.isArray(l) && l.length === 3 && l.every(v => gramIn(v)) && l[0] < l[1] && l[1] < l[2] ? l : [55, 60, 65]; };
+const sizeClass = g => { const [a, b, c] = eggLimits(); return g == null ? null : g < a ? 0 : g <= b ? 1 : g <= c ? 2 : 3; };
+const sizeNames = () => { const [a, b, c] = eggLimits().map(fmtG); return [`unter ${a}`, `${a} bis ${b}`, `über ${b} bis ${c}`, `über ${c}`]; };
+const AGE_NAMES = ["bis 7 Tage", "8 bis 14 Tage", "15 bis 21 Tage", "über 21 Tage"];
+const ageClass = d => d == null || d < 0 ? null : d <= 7 ? 0 : d <= 14 ? 1 : d <= 21 ? 2 : 3;
+const eggAge = (b, x) => x.d ? daysBetween(x.d, b.start) : null;
+// Eier abgeschlossener Bruten mit bekanntem Ergebnis
+const doneEggs = list => list.filter(b => b.end).flatMap(b => eggList(b).map(x => ({ b, x, l: eggLot(x) })).filter(p => p.l.c != null));
+
 // Posten aller abgeschlossenen Bruten mit bekannter Kükenzahl
 const doneLots = list => list.filter(b => b.end).flatMap(b => lotsOf(b).filter(l => l.c != null).map(l => ({ b, l })));
 const incomplete = b => { const l = lotsOf(b); return !l.length || l.some(x => x.c == null); };
@@ -991,7 +1102,7 @@ function installBanner() {
 /* ---------- Zustand der Ansicht ---------- */
 const UI = {
   tab: "tag", back: "stall", day: todayKey(), month: null, year: new Date().getFullYear(),
-  broodEdit: null, eggAdd: null, eggEdit: null, eggDate: null, eggAll: null, brut: null, stammEdit: null, lastArt: null,
+  broodEdit: null, step: null, stepB: null, eggTab: null, brutEgg: null, ausStamm: null, limEdit: false, eggAdd: null, eggEdit: null, eggDate: null, eggAll: null, brut: null, stammEdit: null, lastArt: null,
   hensEdit: false, group: Pref.get("group") || null, henEdit: null, bulk: false, gEdit: false,
 };
 const view = document.getElementById("view");
@@ -1380,12 +1491,18 @@ function broodForm(b) { // b = null: neue Brut
   rows.push({ s: "", name: "ohne Stamm" });
   let fromCol = false;
   const lotRows = rows.map(r => {
-    const l = old.find(x => (x.s || "") === r.s), inf = !b && r.s ? eggInfo(collected(r.s)) : null, col = inf && inf.n > 0;
-    if (col) fromCol = true;
-    const e = l ? l.e : col ? inf.n : null, g = l ? l.g : col ? gramIn(inf.avg) : null;
+    const l = old.find(x => (x.s || "") === r.s), inf = !b && r.s ? eggInfo(collected(r.s)) : null;
+    if (inf && inf.n) { // gesammelte Eier: einzeln abwählbar
+      fromCol = true;
+      return `<div class="pickrow"><div class="nm">${esc(r.name)} <span class="hint">${nEggs(inf.n)}${inf.avg != null ? ` · Ø ${fmtG(inf.avg)}` : ""}</span>
+          <button class="linkbtn" data-act="pick-all" data-s="${esc(r.s)}">alle an/aus</button></div>
+        <div class="chips">${inf.l.map(x => `<button class="chip on eggpick" data-act="pick-egg" data-s="${esc(r.s)}" data-e="${x.id}" aria-pressed="true">${eggChip(x)}</button>`).join("")}</div></div>`;
+    }
+    if (l && l.x) return `<div class="pickrow"><div class="nm">${esc(r.name)} <span class="hint">${l.e} nummerierte ${l.e === 1 ? "Ei" : "Eier"}, ändern in der Eierliste</span></div></div>`;
+    const e = l ? l.e : null, g = l ? l.g : null;
     const res = (f, lbl) => `<div><label class="f">${lbl}<input type="number" class="l${f}" min="0" inputmode="numeric" value="${l ? numAttr(l[f]) : ""}"></label></div>`;
     return `<div class="lotrow" data-s="${esc(r.s)}">
-      <div class="nm">${esc(r.name)}${col ? `<small>${inf.n} gesammelt</small>` : ""}</div>
+      <div class="nm">${esc(r.name)}</div>
       <input type="number" class="le" min="1" inputmode="numeric" placeholder="Anzahl" aria-label="${esc(r.name)}: Anzahl Eier" value="${numAttr(e)}">
       <input type="text" class="lg" inputmode="decimal" maxlength="6" placeholder="Ø g" aria-label="${esc(r.name)}: Gewicht je Ei in Gramm" value="${g == null ? "" : String(g).replace(".", ",")}">
       ${b && b.end && l ? `<div class="lot3">${res("f", "Befruchtet")}${res("a", "Am Leben")}${res("c", "Geschlüpft")}</div>` : ""}
@@ -1401,9 +1518,9 @@ function broodForm(b) { // b = null: neue Brut
       <div id="bDaysWrap" ${art === "eigen" ? "" : "hidden"}><label class="f" for="bDays" style="margin-top:10px">Brutdauer in Tagen</label>
         <input type="number" id="bDays" min="10" max="60" inputmode="numeric" placeholder="z. B. 24" value="${b && b.days ? b.days : ""}"></div>
       <div class="subhead">Eingelegte Eier</div>
-      <div class="hint">Anzahl und durchschnittliches Gewicht je Ei. Leere Zeilen zählen nicht mit.</div>
+      <div class="hint">Ohne Sammlung: Anzahl und durchschnittliches Gewicht je Ei. Leere Zeilen zählen nicht mit.</div>
       ${lotRows}
-      ${fromCol ? `<div class="hint" style="margin-top:6px">Die gesammelten Eier sind schon eingetragen. Beim Start der Brut wird die Sammlung dieser Stämme geleert. Soll ein Stamm noch weitersammeln, lösche hier seine Anzahl.</div>` : ""}
+      ${fromCol ? `<div class="hint" style="margin-top:6px">Grüne Eier werden eingelegt. Tippe an, was noch nicht in die Brut soll; es bleibt in der Sammlung.</div>` : ""}
       <div class="btnrow"><button class="btn small" data-act="brood-cancel">Abbrechen</button>
         <button class="btn small primary" data-act="${b ? "brood-update" : "brood-save"}" ${b ? `data-id="${esc(b.id)}"` : ""}>${b ? "Speichern" : "Brut starten"}</button></div>
       ${b ? `<button class="linkbtn" data-act="brood-del" data-id="${esc(b.id)}">Brut löschen</button>` : ""}
@@ -1467,16 +1584,20 @@ function eggForm(sid) {
   return `<div class="eggform">
     <div class="egg3">
       <div><label class="f" for="egDate">Gelegt am</label><input type="date" id="egDate" max="${t}" value="${x ? x.d : UI.eggDate || t}"></div>
-      <div><label class="f" for="egN">Anzahl</label><input type="number" id="egN" min="1" max="99" inputmode="numeric" value="${x ? x.n : 1}"></div>
-      <div><label class="f" for="egG">Gramm</label><input type="text" id="egG" inputmode="decimal" maxlength="6" placeholder="je Ei" value="${x && x.g != null ? String(x.g).replace(".", ",") : ""}"></div>
+      <div><label class="f" for="egNr">Nummer</label><input type="number" id="egNr" class="nrin" min="1" max="99999" inputmode="numeric" value="${x ? numAttr(x.nr) || nextNr() : nextNr()}"></div>
+      <div><label class="f" for="egG">Gramm</label><input type="text" id="egG" inputmode="decimal" maxlength="6" placeholder="Gewicht" value="${x && x.g != null ? String(x.g).replace(".", ",") : ""}"></div>
     </div>
     <div class="btnrow"><button class="btn small" data-act="eg-close">${x ? "Abbrechen" : "Fertig"}</button>
       <button class="btn small primary" data-act="eg-save" data-s="${esc(sid)}">${x ? "Speichern" : "Hinzufügen"}</button></div>
-    ${x ? `<button class="linkbtn" data-act="eg-del" data-s="${esc(sid)}">Aus der Sammlung entfernen</button>` : `<div class="hint" style="margin-top:6px">Das Gewicht kann leer bleiben. Eier mit verschiedenem Gewicht einzeln eintragen.</div>`}
+    ${x ? `<button class="linkbtn" data-act="eg-del" data-s="${esc(sid)}">Aus der Sammlung entfernen</button>` : `<div class="hint" style="margin-top:6px">Die Nummer zählt automatisch weiter. Schreib sie aufs Ei, den Rest merkt sich die App. Das Gewicht kann leer bleiben.</div>`}
   </div>`;
 }
 const fillStamms = () => S.stamms.length > 0 && S.stamms.length < 3 ? `<button class="btn" data-act="st-fill">Auf 3 Stämme auffüllen</button>` : "";
+const eggChip = x => x.nr ? `<b>${x.nr}</b>${x.g != null ? ` ${fmtG(x.g)}` : ""}` : `${x.n} × ${x.g != null ? fmtG(x.g) : "ohne Nummer"}`;
+const unnumbered = () => stammList().reduce((n, st) => n + eggInfo(collected(st.id)).l.reduce((a, x) => a + (x.nr ? 0 : x.n), 0), 0);
 function brutSammeln() {
+  const nu = unnumbered(), dup = new Map(), big = stammList().some(st => eggInfo(collected(st.id)).l.some(x => sizeClass(x.g) === 3));
+  for (const [nr, wo] of openNrs()) if (wo.includes(" und ")) dup.set(nr, wo);
   const cards = stammList().map(st => {
     const inf = eggInfo(collected(st.id)), cs = inf.n ? collectStatus(inf) : null, open = UI.eggAdd === st.id;
     const days = [...new Set(inf.l.map(x => x.d))].reverse(), all = UI.eggAll === st.id, shown = all ? days : days.slice(0, 4);
@@ -1488,13 +1609,15 @@ function brutSammeln() {
         <div class="hint ${cs.now ? "due" : ""}">${cs.txt}</div>
         ${inf.avg != null ? `<div class="hint">Gewicht: <b>${gRange(inf)}</b>${inf.gn < inf.n ? ` · ${inf.n - inf.gn} ohne Gewicht` : ""}</div>` : ""}
         <div class="egglist">${shown.map(d => `<div class="eggday"><span class="hint">${fmtShort(d)}</span><div class="chips">${inf.l.filter(x => x.d === d).map(x =>
-          `<button class="chip ${open && UI.eggEdit === x.id ? "on" : ""}" data-act="eg-edit" data-s="${esc(st.id)}" data-e="${x.id}" aria-label="Eintrag ändern: ${nEggs(x.n)}">${x.g != null ? `${x.n > 1 ? x.n + " × " : ""}${fmtG(x.g)}` : nEggs(x.n)}</button>`).join("")}</div></div>`).join("")}</div>
+          `<button class="chip ${open && UI.eggEdit === x.id ? "on" : sizeClass(x.g) === 3 ? "big" : ""}" data-act="eg-edit" data-s="${esc(st.id)}" data-e="${x.id}" aria-label="${x.nr ? `Ei Nummer ${x.nr}` : nEggs(x.n) + " ohne Nummer"} ändern">${eggChip(x)}</button>`).join("")}</div></div>`).join("")}</div>
         ${days.length > 4 ? `<button class="linkbtn" data-act="eg-all" data-s="${esc(st.id)}">${all ? "weniger anzeigen" : `alle ${days.length} Tage anzeigen`}</button>` : ""}` : ""}
       ${open ? eggForm(st.id) : `<button class="btn small" data-act="eg-open" data-s="${esc(st.id)}">+ Eier eintragen</button>`}
     </div>`;
   }).join("");
   return `<section class="card"><h2 class="sec">Bruteier sammeln</h2>
-    <div class="hint" style="margin-bottom:10px">Je Stamm bis zu ${COLLECT_DAYS} Tage, gezählt ab dem ältesten Ei. Die Eier hier zählen nicht zusätzlich in der Statistik.</div>
+    <div class="hint" style="margin-bottom:10px">Jedes Ei bekommt eine Nummer. Je Stamm bis zu ${COLLECT_DAYS} Tage, gezählt ab dem ältesten Ei. Die Eier hier zählen nicht zusätzlich in der Statistik.${big ? ` Gelb: ${sizeNames()[3]}.` : ""}</div>
+    ${nu ? `<div class="hint due">${nEggs(nu)} ${nu === 1 ? "hat" : "haben"} noch keine Nummer. <button class="linkbtn" data-act="eg-number">Jetzt nummerieren</button></div>` : ""}
+    ${[...dup].map(([nr, wo]) => `<div class="hint due">Nummer ${nr} gibt es doppelt (${esc(wo)}). Tippe ein Ei an und gib ihm eine andere Nummer.</div>`).join("")}
     ${cards}
     ${sammelTotal() ? `<button class="btn primary" style="margin-top:16px" data-act="brood-new">Eier einlegen und Brut starten</button>` : ""}
     ${fillStamms()}</section>`;
@@ -1516,11 +1639,13 @@ function lotsSum(b) {
 function lotBlock(b, l, i) {
   const q = lotQ(l), inf = l.ei ? eggInfo(l.ei) : null;
   const info = [nEggs(l.e), l.g != null ? `Ø ${fmtG(l.g)}` : "", inf && inf.hi > inf.lo ? `${fmtG(inf.lo)} bis ${fmtG(inf.hi)}` : ""].filter(Boolean).join(" · ");
-  const fld = (f, lbl, when) => `<div><label class="f" for="lot${i}${f}">${lbl}<small>${when}</small></label>
+  const fld = l.x ? (f, lbl, when) => `<div><div class="f">${lbl}<small>${when}</small></div><div class="lotv">${l[f] == null ? "–" : l[f]}</div><div class="q">${q[f]}</div></div>`
+    : (f, lbl, when) => `<div><label class="f" for="lot${i}${f}">${lbl}<small>${when}</small></label>
       <input type="number" class="lotin" id="lot${i}${f}" data-id="${esc(b.id)}" data-i="${i}" data-f="${f}" min="0" max="${l.e}" inputmode="numeric" placeholder="–" value="${numAttr(l[f])}">
       <div class="q" id="lq${i}${f}">${q[f]}</div></div>`;
   return `<div class="lot"><div class="lothead"><b>${esc(lotName(l))}</b><span class="hint">${info}</span></div>
-    <div class="lot3">${fld("f", "Befruchtet", "1. Schieren")}${fld("a", "Am Leben", "2. Schieren")}${fld("c", "Geschlüpft", "Küken")}</div></div>`;
+    <div class="lot3">${fld("f", "Befruchtet", "1. Schieren")}${fld("a", "Am Leben", "2. Schieren")}${fld("c", "Geschlüpft", "Küken")}</div>
+    ${!l.x && l.f == null && l.a == null && l.c == null ? `<button class="linkbtn" data-act="lot-number" data-id="${esc(b.id)}" data-s="${esc(l.s || "")}">Eier einzeln nummerieren</button>` : ""}</div>`;
 }
 // Zahl in einem Posten geändert. done = Feld verlassen: ungültige Zahl melden und zurücksetzen.
 function lotInput(el, done) {
@@ -1537,6 +1662,43 @@ function lotInput(el, done) {
   for (const k in q) { const o = document.getElementById("lq" + i + k); if (o) o.innerHTML = q[k]; }
   const s = document.getElementById("lotsum"); if (s) s.innerHTML = lotsSum(b);
 }
+// Schieren und Schlupf Ei für Ei
+function stepBlock(b) {
+  const l = eggList(b); if (!l.length) return "";
+  const i = curStep(b, l), st = STEPS[i], xs = stepEggs(l, i), done = stepDone(l, i), out = xs.filter(x => x[st.f] === 0).length;
+  const day = [...broodMiles(b)][i];
+  return `<div class="steps"><div class="chips brutnav">${STEPS.map((s, j) => `<button class="chip ${i === j ? "on" : ""}" data-act="step" data-id="${esc(b.id)}" data-i="${j}" aria-pressed="${i === j}" ${j && !stepDone(l, j - 1) ? "disabled" : ""}>${s.n}${stepDone(l, j) ? " ✓" : ""}</button>`).join("")}</div>
+    ${xs.length ? `<div class="hint" style="margin:8px 0">Tippe alle Eier an, die <b>${st.ask}</b> sind${done ? "" : ` (${i === 2 ? "Schlupf" : "Schieren"} um den ${fmtShort(addDays(b.start, day.d))})`}.</div>
+      <div class="egggrid">${xs.map(x => `<button class="eggt ${x[st.f] === 0 ? "out" : done ? "ok" : ""}" data-act="egg-tap" data-id="${esc(b.id)}" data-e="${x.id}" data-i="${i}" aria-pressed="${x[st.f] === 0}" aria-label="Ei ${x.nr || "ohne Nummer"}${x[st.f] === 0 ? ", " + st.no : ""}"><b>${x.nr || "?"}</b><small>${x.g != null ? fmtG(x.g) : "&nbsp;"}</small></button>`).join("")}</div>
+      ${done ? `<div class="hint" style="margin-top:8px">✓ Eingetragen: <b>${xs.length - out} ${st.yes}</b>, ${out} ${st.no}. Antippen ändert ein Ei. <button class="linkbtn" data-act="step-reset" data-id="${esc(b.id)}" data-i="${i}">Schritt neu beginnen</button></div>`
+        : `<button class="btn small primary" data-act="step-done" data-id="${esc(b.id)}" data-i="${i}">Fertig: ${xs.length - out} ${st.yes}, ${out} ${st.no}</button>`}`
+      : `<div class="hint" style="margin-top:8px">Keine Eier mehr übrig.</div>`}</div>`;
+}
+const stammOpts = (b, sel) => { const o = stammList().map(x => [x.id, x.name]); lotsOf(b).forEach(l => { if (l.s && !o.some(x => x[0] === l.s)) o.push([l.s, lotName(l)]); }); o.push(["", "ohne Stamm"]);
+  return o.map(([id, n]) => `<option value="${esc(id)}" ${id === (sel || "") ? "selected" : ""}>${esc(n)}</option>`).join(""); };
+function eggTable(b) {
+  const l = eggList(b); if (!l.length) return "";
+  const open = UI.eggTab === b.id, name = new Map(lotsOf(b).map(x => [x.s || "", lotName(x)]));
+  return `<button class="linkbtn" data-act="egg-tab" data-id="${esc(b.id)}">${open ? "Eierliste schließen" : `Eierliste anzeigen (${l.length})`}</button>
+    ${open ? `<div class="eggtab"><div class="er head"><span>Nr.</span><span>Stamm</span><span>gelegt</span><span>Gewicht</span><span>Ergebnis</span></div>${l.map(x => UI.brutEgg === x.id ? `<div class="eggform">
+        <div class="egg2">
+          <div><label class="f" for="beNr">Nummer</label><input type="number" id="beNr" class="nrin" min="1" max="99999" inputmode="numeric" value="${numAttr(x.nr)}"></div>
+          <div><label class="f" for="beG">Gramm</label><input type="text" id="beG" inputmode="decimal" maxlength="6" value="${x.g == null ? "" : String(x.g).replace(".", ",")}"></div>
+          <div><label class="f" for="beDate">Gelegt am</label><input type="date" id="beDate" max="${b.start}" value="${x.d || ""}"></div>
+          <div><label class="f" for="beS">Stamm</label><select id="beS">${stammOpts(b, x.s)}</select></div>
+        </div>
+        <div class="btnrow"><button class="btn small" data-act="be-close">Abbrechen</button><button class="btn small primary" data-act="be-save" data-id="${esc(b.id)}" data-e="${x.id}">Speichern</button></div>
+        <button class="linkbtn" data-act="be-del" data-id="${esc(b.id)}" data-e="${x.id}">Ei aus der Brut löschen</button></div>`
+      : `<button class="er" data-act="be-edit" data-e="${x.id}"><span><b>${x.nr || "?"}</b></span><span>${esc(name.get(x.s || "") || "")}</span><span>${x.d ? parseKey(x.d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }) : "–"}</span><span>${x.g != null ? fmtG(x.g) : "–"}</span><span>${eggResult(x)}</span></button>`).join("")}</div>` : ""}`;
+}
+// Quoten nach Eigröße und Lagerdauer. ps = [{ b, x, l }] aus doneEggs()
+function eggClasses(ps) {
+  const block = (head, names, cls, none) => {
+    const rows = names.map((n, i) => [n, ps.filter(p => cls(p) === i)]).filter(r => r[1].length), miss = ps.filter(p => cls(p) == null).length;
+    return `<div class="subhead">${head}</div>${rows.map(([n, l]) => quotaRow(n, "", sumLots(l.map(p => p.l)))).join("") || `<div class="hint">Noch keine Angaben.</div>`}${miss && rows.length ? `<div class="hint">${nEggs(miss)} ${none}</div>` : ""}`;
+  };
+  return block("Schlupf nach Eigröße", sizeNames(), p => sizeClass(p.x.g), "ohne Gewicht") + block("Schlupf nach Lagerdauer bis zum Einlegen", AGE_NAMES, p => ageClass(eggAge(p.b, p.x)), "ohne Legetag");
+}
 function broodCard(b) {
   if (UI.broodEdit === b.id) return broodForm(b);
   const st = broodStatus(b), day = st.day, D = broodDays(b), miles = broodMiles(b), lots = lotsOf(b);
@@ -1552,8 +1714,10 @@ function broodCard(b) {
     <div class="progress"><span style="width:${pc}%"></span>${miles.slice(0, 2).map(m => `<i style="left:${m.d / D * 100}%"></i>`).join("")}</div>
     <div class="hint">${st.txt}</div>
     <ul class="miles">${ml}</ul>
+    ${stepBlock(b)}
     ${lots.length ? lots.map((l, i) => lotBlock(b, l, i)).join("") + `<div class="hint" id="lotsum" style="margin-top:8px">${lotsSum(b)}</div>`
       : `<div class="hint">Trag über „ändern“ ein, wie viele Eier eingelegt sind. Dann kannst du hier das Schieren und den Schlupf festhalten.</div>`}
+    ${eggTable(b)}
     <div class="btnrow"><button class="btn small" data-act="brood-end" data-id="${esc(b.id)}">Brut beenden</button></div>
   </div>`;
 }
@@ -1568,7 +1732,9 @@ function broodDone(b) {
     <div class="hint">${meta} · ${fmtD(b.start)} bis ${fmtD(b.end)} (${len} Tage)</div>
     ${t.ce ? `${quotaTiles(t, [t.e, "Eier eingelegt"])}${stackBlock(t)}
       ${lots.length > 1 ? `<div class="subhead">Nach Stamm</div>${lots.map(l => l.c == null ? `<div class="bstat"><b>${esc(lotName(l))}</b> · ${nEggs(l.e)} · Küken fehlen</div>` : quotaRow(esc(lotName(l)), "", sumLots([l]))).join("")}` : ""}` : ""}
-    ${incomplete(b) ? `<div class="hint" style="margin-top:8px">${t.ce ? "" : broodResult(b) + ". "}Für alle Quoten fehlt noch die Anzahl Eier oder Küken. Über „ändern“ nachtragen.</div>` : ""}
+    ${doneEggs([b]).length ? eggClasses(doneEggs([b])) : ""}
+    ${eggTable(b)}
+    ${incomplete(b) ? `<div class="hint" style="margin-top:8px">${t.ce ? "" : broodResult(b) + ". "}Für alle Quoten fehlt noch die Anzahl Eier oder Küken. ${eggList(b).length ? "Zum Nachtragen die Brut wieder öffnen." : "Über „ändern“ nachtragen."}</div>` : ""}
     <button class="linkbtn" data-act="brood-reopen" data-id="${esc(b.id)}">Brut wieder öffnen</button>
   </div>`;
 }
@@ -1585,6 +1751,21 @@ function brutFrueher() {
       return `<button class="past pastbtn" data-act="bt-pick" data-id="${esc(b.id)}"><span><b>${esc(b.name || "Glucke")}</b> · ${fmtD(b.start)}${extra ? ` · ${extra}` : ""}<br>${broodResult(b)}</span><span class="hint" aria-hidden="true">›</span></button>`;
     }).join("") || `<div class="hint">Noch keine abgeschlossene Brut.</div>`}</section>`;
 }
+function eggAuswertung(past) {
+  const all = doneEggs(past);
+  if (!all.length) return `<section class="card"><h2 class="sec">Eigröße und Lagerdauer</h2><div class="hint">Sobald eine Brut mit nummerierten Eiern abgeschlossen ist, siehst du hier, aus welchen Eigrößen wie viele Küken schlüpfen und wie sich die Lagerdauer auswirkt.</div></section>`;
+  const names = new Map(); past.forEach(b => lotsOf(b).forEach(l => { if (l.x) names.set(l.s || "", lotName(l)); }));
+  const keys = [...new Set(all.map(p => p.x.s || ""))], sel = keys.includes(UI.ausStamm) ? UI.ausStamm : null, lim = eggLimits();
+  const chip = (id, n) => `<button class="chip ${sel === id ? "on" : ""}" data-act="aus-stamm" ${id == null ? "" : `data-s="${esc(id)}"`} aria-pressed="${sel === id}">${esc(n)}</button>`;
+  return `<section class="card"><h2 class="sec">Eigröße und Lagerdauer</h2>
+    ${keys.length > 1 ? `<div class="chips">${chip(null, "Alle Stämme")}${keys.map(k => chip(k, names.get(k) || "ohne Stamm")).join("")}</div>` : ""}
+    ${eggClasses(sel == null ? all : all.filter(p => (p.x.s || "") === sel))}
+    <div class="hint" style="margin-top:10px">Bei weniger als etwa 20 Eiern in einer Zeile ist die Quote nur ein grober Anhaltspunkt.</div>
+    ${UI.limEdit ? `<div class="eggform"><label class="f">Grenzen der Größenklassen in Gramm</label><div class="egg3">${lim.map((v, i) => `<input type="text" id="lim${i}" inputmode="decimal" maxlength="6" aria-label="Grenze ${i + 1}" value="${String(v).replace(".", ",")}">`).join("")}</div>
+      <div class="btnrow"><button class="btn small" data-act="lim-close">Abbrechen</button><button class="btn small primary" data-act="lim-save">Speichern</button></div>
+      <div class="hint" style="margin-top:6px">Gilt für dieses Handy.</div></div>` : `<button class="linkbtn" data-act="lim-edit">Größenklassen ändern</button>`}
+  </section>`;
+}
 function brutAuswertung() {
   const past = S.broods.filter(b => b.end), parts = doneLots(past), t = sumLots(parts.map(p => p.l));
   const missing = past.filter(incomplete).length, nb = new Set(parts.map(p => p.b.id)).size;
@@ -1595,8 +1776,9 @@ function brutAuswertung() {
   return `<section class="card"><h2 class="sec">Auswertung</h2>
     ${quotaTiles(t, [t.ce, `Eier in ${nb} ${nb === 1 ? "Brut" : "Bruten"}`])}
     ${stackBlock(t)}
-    ${missing ? `<div class="hint" style="margin-top:8px">Bei ${missing} ${missing === 1 ? "Brut" : "Bruten"} fehlt noch eine Anzahl Eier oder Küken. Was fehlt, zählt hier nicht mit; nachtragen unter „Frühere“ über „ändern“.</div>` : ""}
+    ${missing ? `<div class="hint" style="margin-top:8px">Bei ${missing} ${missing === 1 ? "Brut" : "Bruten"} fehlt noch eine Anzahl Eier oder Küken. Was fehlt, zählt hier nicht mit; nachtragen unter „Frühere“.</div>` : ""}
   </section>
+  ${eggAuswertung(past)}
   <section class="card"><h2 class="sec">Im Vergleich</h2>
     ${groupedRows("Nach Zuchtstamm", parts, p => p.l.s, p => lotName(p.l))}
     ${groupedRows("Nach Glucke / Brutkasten", parts, p => (p.b.name || "Glucke").trim(), p => (p.b.name || "Glucke").trim())}
@@ -1889,7 +2071,7 @@ view.addEventListener("change", e => {
 });
 view.addEventListener("focusout", e => { if (e.target.matches("input, textarea")) Cloud.call("flush"); });
 view.addEventListener("keydown", e => {
-  if (e.key === "Enter" && (e.target.id === "egG" || e.target.id === "egN")) { e.preventDefault(); const k = view.querySelector('[data-act="eg-save"]'); if (k) k.click(); }
+  if (e.key === "Enter" && (e.target.id === "egG" || e.target.id === "egNr")) { e.preventDefault(); const k = view.querySelector('[data-act="eg-save"]'); if (k) k.click(); }
   if (e.key === "Enter" && e.target.classList.contains("lotin")) e.target.blur();
   if (e.key === "Enter" && (e.target.id === "hName" || e.target.id === "hNr")) { e.preventDefault(); addHen(); }
   if (e.key === "Enter" && e.target.id === "gName") { e.preventDefault(); UI.gEdit = false; Cloud.call("flush"); render(); }
@@ -2125,7 +2307,7 @@ document.addEventListener("click", e => {
     }
 
     // Brut
-    case "bt-pick": UI.brut = el.dataset.id; UI.broodEdit = null; UI.stammEdit = null; UI.eggAdd = UI.eggEdit = null; render(); window.scrollTo(0, 0); break;
+    case "bt-pick": UI.brut = el.dataset.id; UI.step = null; UI.brutEgg = null; UI.eggTab = null; UI.limEdit = false; UI.broodEdit = null; UI.stammEdit = null; UI.eggAdd = UI.eggEdit = null; render(); window.scrollTo(0, 0); break;
     case "brood-new": UI.brut = "neu"; UI.broodEdit = null; UI.eggAdd = UI.eggEdit = null; render(); window.scrollTo(0, 0); break;
     case "brood-cancel": if (UI.brut === "neu" && !UI.broodEdit) UI.brut = brutDefault(); UI.broodEdit = null; render(); break;
     case "brood-save": case "brood-update": {
@@ -2135,7 +2317,7 @@ document.addEventListener("click", e => {
       if (!DAY_RE.test(start) || start > todayKey()) { toast("Bitte ein gültiges Datum wählen"); break; }
       const art = document.getElementById("bArt").value, days = parseInt(document.getElementById("bDays").value, 10);
       if (art === "eigen" && !(days >= 10 && days <= 60)) { toast("Bitte eine Brutdauer zwischen 10 und 60 Tagen eingeben"); break; }
-      const old = lotsOf(b), lots = [], used = [];
+      const old = lotsOf(b), lots = old.filter(l => l.x), picked = []; // nummerierte Eier bleiben, wie sie sind
       let err = "", bad = null;
       for (const row of view.querySelectorAll(".lotrow")) {
         const sid = row.dataset.s, was = old.find(x => (x.s || "") === sid), nm = sid ? (stammById(sid) || {}).name || (was && was.n) || "" : "";
@@ -2148,23 +2330,36 @@ document.addEventListener("click", e => {
         for (const f of ["f", "a", "c"]) { const i = row.querySelector(".l" + f); if (i) l[f] = i.value.trim() === "" ? null : /^\d+$/.test(i.value.trim()) ? +i.value : -1; }
         if ([l.f, l.a, l.c].includes(-1)) { err = "Bitte ganze Zahlen eingeben"; bad = eIn; break; }
         err = lotError(l); if (err) { err = `${nm || "Ohne Stamm"}: ${err}`; bad = eIn; break; }
-        if (neu && sid && eggInfo(collected(sid)).n) { l.ei = collected(sid); used.push(sid); }
         lots.push(l);
       }
+      // gesammelte Eier: jedes wird ein Ei mit Nummer in der Brut
+      let nr = nextNr(); const eggs = {}, n0 = nr;
+      if (neu && !err) for (const st of stammList()) {
+        const on = new Set([...view.querySelectorAll(".eggpick.on")].filter(c => c.dataset.s === st.id).map(c => c.dataset.e));
+        const sel = eggInfo(collected(st.id)).l.filter(x => on.has(x.id)); if (!sel.length) continue;
+        const late = sel.find(x => x.d > start);
+        if (late) { err = `${late.nr ? "Ei " + late.nr : "Ein Ei"} wurde erst nach dem Brutbeginn gelegt. Bitte abwählen oder das Datum ändern`; break; }
+        const l = expandEggs(sel, nr); nr += sel.reduce((n, x) => n + (x.nr ? 0 : x.n), 0);
+        l.forEach(x => { eggs[x.id] = { nr: x.nr, s: st.id, d: x.d, g: x.g, f: null, a: null, c: null }; });
+        picked.push([st.id, sel.map(x => x.id)]);
+      }
       if (err) { toast(err); if (bad) bad.focus(); break; }
-      if (neu && !lots.length && !confirm("Es sind noch keine Eier eingetragen. Brut trotzdem starten?")) break;
-      if (lots.some(l => l.s)) ensureStamms();
+      if (neu && !lots.length && !picked.length && !confirm("Es sind noch keine Eier eingetragen. Brut trotzdem starten?")) break;
+      if (picked.length || lots.some(l => l.s)) ensureStamms();
       b.name = document.getElementById("bName").value.trim().slice(0, 30); b.start = start;
       b.art = art; if (art === "eigen") b.days = days; else delete b.days;
       if (!old.length && lots.length === 1 && b.chicks != null) lots[0].c = Math.min(b.chicks, lots[0].e); // Eierzahl nachgetragen
       if (lots.length || old.length) putLots(b, lots);
       UI.lastArt = art;
       if (neu) { S.broods.push(b); UI.brut = b.id; }
-      const taken = used.map(sid => [sid, Object.keys(collected(sid))]);
-      used.forEach(sid => { delete S.sammel[sid]; });
-      save(); Cloud.call("brood", b); taken.forEach(([sid, ids]) => Cloud.call("sammelDel", sid, ids));
+      if (picked.length) {
+        S.eier[b.id] = eggs; putLots(b, lotsOf(b));
+        picked.forEach(([sid, ids]) => { const m = { ...collected(sid) }; ids.forEach(id => delete m[id]); if (Object.keys(m).length) S.sammel[sid] = m; else delete S.sammel[sid]; });
+      }
+      save(); Cloud.call("brood", b);
+      if (picked.length) { Cloud.call("eggSet", b.id, eggs); picked.forEach(([sid, ids]) => Cloud.call("sammelDel", sid, ids)); }
       UI.broodEdit = null; render(); window.scrollTo(0, 0);
-      toast(neu ? "Brut eingetragen 🐣" : "Gespeichert ✓"); break;
+      toast(neu ? (nr > n0 ? `Brut eingetragen 🐣 Neu nummeriert: ${n0} bis ${nr - 1}` : "Brut eingetragen 🐣") : "Gespeichert ✓"); break;
     }
     case "brood-edit": UI.broodEdit = el.dataset.id; render(); break;
     case "brood-end": {
@@ -2187,31 +2382,113 @@ document.addEventListener("click", e => {
       const b = S.broods.find(x => x.id === el.dataset.id);
       if (!b || !confirm("Diese Brut wirklich löschen?")) break;
       const back = b.end ? [] : lotsOf(b).filter(l => l.s && l.ei && stammById(l.s));
+      if (!b.end) { // nummerierte Eier, außer unbefruchteten
+        const by = {};
+        eggList(b).forEach(x => { if (x.s && x.d && x.f !== 0 && stammById(x.s)) (by[x.s] = by[x.s] || {})[x.id] = { d: x.d, n: 1, g: x.g, ...(x.nr ? { nr: x.nr } : {}) }; });
+        for (const sid in by) back.push({ s: sid, ei: by[sid] });
+      }
       if (back.length && confirm("Sollen die gesammelten Eier zurück in die Sammlung?\n\n„Abbrechen“ = die Eier werden mit gelöscht.")) back.forEach(l => {
         S.sammel[l.s] = { ...collected(l.s), ...l.ei };
         Cloud.call("sammelSet", l.s, l.ei);
       });
-      S.broods = S.broods.filter(x => x.id !== b.id); save(); Cloud.call("broodDel", b.id); UI.broodEdit = null; UI.brut = brutDefault(); render(); break;
+      S.broods = S.broods.filter(x => x.id !== b.id); delete S.eier[b.id]; save(); Cloud.call("broodDel", b.id); UI.broodEdit = null; UI.brut = brutDefault(); render(); break;
+    }
+
+    // Einzelne Eier in der Brut
+    case "pick-egg": { const on = el.classList.toggle("on"); el.setAttribute("aria-pressed", on); break; }
+    case "pick-all": {
+      const cs = [...view.querySelectorAll(".eggpick")].filter(c => c.dataset.s === el.dataset.s), on = !cs.every(c => c.classList.contains("on"));
+      cs.forEach(c => { c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); }); break;
+    }
+    case "step": UI.stepB = el.dataset.id; UI.step = +el.dataset.i; render(); break;
+    case "egg-tap": {
+      const b = S.broods.find(x => x.id === el.dataset.id), i = +el.dataset.i, l = b && eggList(b), x = l && l.find(y => y.id === el.dataset.e); if (!x) break;
+      const k = STEPS[i].f; UI.stepB = b.id; UI.step = i;
+      setEggs(b, { [x.id]: { [k]: x[k] === 0 ? (stepDone(l, i) ? 1 : null) : 0 } }); buzz(); render(); break;
+    }
+    case "step-done": {
+      const b = S.broods.find(x => x.id === el.dataset.id), i = +el.dataset.i; if (!b) break;
+      const xs = stepEggs(eggList(b), i), k = STEPS[i].f, out = xs.filter(x => x[k] === 0).length, day = broodStatus(b).day, soll = broodMiles(b)[i].d;
+      if (!confirm(`${STEPS[i].n} abschließen?\n\n${xs.length - out} ${STEPS[i].yes}, ${out} ${STEPS[i].no}.${day < soll - 2 ? `\n\nAchtung: Heute ist erst Tag ${day}, üblich ist Tag ${soll}.` : ""}`)) break;
+      setEggs(b, Object.fromEntries(xs.filter(x => x[k] == null).map(x => [x.id, { [k]: 1 }])));
+      UI.step = null; render(); toast(`${STEPS[i].n} gespeichert ✓`); break;
+    }
+    case "step-reset": {
+      const b = S.broods.find(x => x.id === el.dataset.id), i = +el.dataset.i; if (!b) break;
+      if (!confirm(`${STEPS[i].n} neu beginnen? Die Angaben dieses Schritts werden für alle Eier gelöscht.`)) break;
+      setEggs(b, Object.fromEntries(stepEggs(eggList(b), i).map(x => [x.id, { [STEPS[i].f]: null }]))); UI.stepB = b.id; UI.step = i; render(); break;
+    }
+    case "lot-number": {
+      const b = S.broods.find(x => x.id === el.dataset.id), lots = b && lotsOf(b), l = lots && lots.find(x => !x.x && (x.s || "") === el.dataset.s); if (!l) break;
+      const n0 = nextNr(), list = l.ei ? eggInfo(l.ei).l : [], rest = l.e - list.reduce((n, x) => n + x.n, 0);
+      if (rest > 0) list.push({ id: newId(), n: rest, d: null, g: null });
+      const xs = expandEggs(list, n0).slice(0, l.e);
+      if (!confirm(`${nEggs(xs.length)} einzeln nummerieren (ab Nummer ${n0})?\n\nDanach kannst du in der Eierliste Gewicht und Legetag je Ei eintragen.`)) break;
+      b.lots = lots.filter(x => x !== l);
+      setEggs(b, Object.fromEntries(xs.map(x => [x.id, { nr: x.nr, s: l.s, d: x.d, g: x.g, f: null, a: null, c: null }]))); UI.eggTab = b.id; render(); break;
+    }
+    case "egg-tab": UI.eggTab = UI.eggTab === el.dataset.id ? null : el.dataset.id; UI.brutEgg = null; render(); break;
+    case "be-edit": UI.brutEgg = el.dataset.e; render(); break;
+    case "be-close": UI.brutEgg = null; render(); break;
+    case "be-save": {
+      const b = S.broods.find(x => x.id === el.dataset.id), id = el.dataset.e; if (!b || !(S.eier[b.id] || {})[id]) break;
+      const nr = intIn(+document.getElementById("beNr").value, 1, 99999), g = parseG(document.getElementById("beG").value), d = document.getElementById("beDate").value || null;
+      if (!nr) { toast("Bitte eine Nummer eingeben"); break; }
+      const wo = eggList(b).some(x => x.nr === nr && x.id !== id) ? "dieser Brut" : b.end ? null : openNrs(id).get(nr);
+      if (wo) { toast(`Nummer ${nr} gibt es schon (${wo})`); break; }
+      if (g === undefined) { toast("Bitte ein Gewicht zwischen 5 und 250 g eingeben"); break; }
+      if (d && (!DAY_RE.test(d) || d > b.start)) { toast("Der Legetag muss vor dem Brutbeginn liegen"); break; }
+      setEggs(b, { [id]: { nr, g, d, s: document.getElementById("beS").value || null } }); UI.brutEgg = null; render(); toast("Gespeichert ✓"); break;
+    }
+    case "be-del": {
+      const b = S.broods.find(x => x.id === el.dataset.id), id = el.dataset.e, x = b && (S.eier[b.id] || {})[id]; if (!x) break;
+      if (!confirm(`Ei ${x.nr || "ohne Nummer"} aus der Brut löschen?\nEs zählt dann in keiner Quote mehr mit.`)) break;
+      S.eier[b.id] = { ...S.eier[b.id] }; delete S.eier[b.id][id];
+      Cloud.call("eggDel", b.id, [id]); syncLots(b); UI.brutEgg = null; render(); break;
+    }
+    case "aus-stamm": UI.ausStamm = el.dataset.s == null ? null : el.dataset.s; render(); break;
+    case "lim-edit": UI.limEdit = true; render(); break;
+    case "lim-close": UI.limEdit = false; render(); break;
+    case "lim-save": {
+      const l = [0, 1, 2].map(i => parseG(document.getElementById("lim" + i).value));
+      if (!l.every(v => v) || !(l[0] < l[1] && l[1] < l[2])) { toast("Bitte drei Zahlen eingeben, von klein nach groß"); break; }
+      Pref.set("eggLimits", l); UI.limEdit = false; render(); toast("Gespeichert ✓"); break;
     }
 
     // Bruteier sammeln
+    case "eg-number": {
+      let nr = nextNr(); const n0 = nr, n = unnumbered();
+      if (!confirm(`${nEggs(n)} nummerieren (${n0} bis ${n0 + n - 1})?\n\nReihenfolge: Stamm für Stamm, älteste zuerst. Danach stehen die Nummern in der Liste, zum Abschreiben auf die Eier.`)) break;
+      ensureStamms();
+      stammList().forEach(st => {
+        const todo = eggInfo(collected(st.id)).l.filter(x => !x.nr); if (!todo.length) return;
+        const ch = Object.fromEntries(expandEggs(todo, nr).map(x => [x.id, { d: x.d, n: 1, g: x.g, nr: x.nr }])); nr += Object.keys(ch).length;
+        S.sammel[st.id] = { ...collected(st.id), ...ch }; Cloud.call("sammelSet", st.id, ch);
+      });
+      save(); UI.eggAdd = UI.eggEdit = null; render(); toast(`${n0} bis ${nr - 1} vergeben ✓`); break;
+    }
     case "eg-open": UI.eggAdd = el.dataset.s; UI.eggEdit = null; UI.eggDate = null; render(); document.getElementById("egG").focus(); break;
     case "eg-edit": UI.eggAdd = el.dataset.s; UI.eggEdit = el.dataset.e; render(); document.getElementById("egG").focus(); break;
     case "eg-close": if (UI.eggEdit) UI.eggEdit = null; UI.eggAdd = null; render(); break;
     case "eg-all": UI.eggAll = UI.eggAll === el.dataset.s ? null : el.dataset.s; render(); break;
     case "eg-save": {
-      const sid = el.dataset.s, ed = UI.eggEdit, d = document.getElementById("egDate").value, n = document.getElementById("egN").value.trim(), g = parseG(document.getElementById("egG").value);
+      const val = id => document.getElementById(id).value.trim(), sid = el.dataset.s, ed = UI.eggEdit, d = val("egDate"), g = parseG(val("egG")), was = ed && collected(sid)[ed];
+      const nr = /^\d+$/.test(val("egNr")) ? intIn(+val("egNr"), 1, 99999) : null;
+      if (ed && !was) break;
+      if (!nr) { toast("Bitte eine Nummer eingeben"); document.getElementById("egNr").focus(); break; }
+      if (was && !was.nr && was.n > 1) { toast("Erst oben „Jetzt nummerieren“ antippen, dann einzeln ändern"); break; }
       if (!DAY_RE.test(d) || d > todayKey()) { toast("Bitte ein gültiges Datum wählen"); break; }
-      if (!/^\d+$/.test(n) || !intIn(+n, 1, 99)) { toast("Bitte eine Anzahl von 1 bis 99 eingeben"); break; }
       if (g === undefined) { toast("Bitte ein Gewicht zwischen 5 und 250 g eingeben"); document.getElementById("egG").focus(); break; }
-      const m = { ...collected(sid), [ed || newId()]: { d, n: +n, g } }, inf = eggInfo(m);
+      const wo = openNrs(ed).get(nr);
+      if (wo) { toast(`Nummer ${nr} gibt es schon (${wo})`); document.getElementById("egNr").focus(); break; }
+      const ch = { [ed || newId()]: { d, n: 1, g, nr } };
+      const m = { ...collected(sid), ...ch }, inf = eggInfo(m);
       if (daysBetween(inf.from, inf.to) >= COLLECT_DAYS) { alert(`Zwischen dem ältesten und dem neuesten Ei dürfen höchstens ${COLLECT_DAYS} Tage liegen.\n\nLeg die gesammelten Eier ein oder entferne die ältesten aus der Sammlung.`); break; }
       ensureStamms();
-      const id = ed || Object.keys(m).find(k => !collected(sid)[k]);
-      S.sammel[sid] = m; save(); Cloud.call("sammelSet", sid, { [id]: m[id] }); buzz();
+      S.sammel[sid] = m; save(); Cloud.call("sammelSet", sid, ch); buzz();
       UI.eggEdit = null; UI.eggDate = d; if (ed) UI.eggAdd = null; render();
       const f = document.getElementById("egG"); if (f) f.focus(); // gleich das nächste Ei wiegen
-      toast(ed ? "Gespeichert ✓" : `${nEggs(+n)} hinzugefügt ✓`); break;
+      toast(ed ? "Gespeichert ✓" : `Nummer ${nr} hinzugefügt ✓`); break;
     }
     case "eg-del": {
       const sid = el.dataset.s, id = UI.eggEdit, m = { ...collected(sid) }; if (!id || !m[id]) break;
@@ -2315,7 +2592,7 @@ function handleShortcut() {
 // Für sync.js
 window.HB = {
   get S() { return S; }, set S(v) { S = v; },
-  save, render: refresh, toast, welcome, blank, esc, todayKey, cleanColor, cleanGroup, cleanStamm, cleanLots, cleanEggs,
+  save, render: refresh, toast, welcome, blank, esc, todayKey, cleanColor, cleanGroup, cleanStamm, cleanLots, cleanEggs, cleanBrutEggs,
 };
 // Lädt sync.js nicht (z. B. ohne Internet direkt nach einem Update), läuft die App wie früher nur lokal.
 function noCloud() {

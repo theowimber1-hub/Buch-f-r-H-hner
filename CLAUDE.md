@@ -23,8 +23,8 @@ Auf Windows und Mac wird in einem Klon dieses Repos gearbeitet:
 - Eier pro Tag nach Farbe zählen, mit Notiz pro Tag. Die Eierfarben sind seit v6 frei bearbeitbar
   (Name, Farbton, Notiz, Reihenfolge); Standard: Creme, Hellbraun, Braun, Dunkelbraun, Grün.
 - Kalender (Monatsübersicht, Füllstand = Legeleistung), Statistik (Jahr/Monat, Legeleistung, Farben in %,
-  Eier pro Henne und Jahr), eigener Bereich „Brut“ (Bruteier sammeln mit Gewicht, Brutdauer je Tierart,
-  Schieren und Schlupf je Stamm, Quoten, Zuchtstämme).
+  Eier pro Henne und Jahr), eigener Bereich „Brut“ (nummerierte Bruteier mit Gewicht, Brutdauer je Tierart,
+  Schieren und Schlupf je Ei, Quoten je Stamm, Eigröße und Lagerdauer, Zuchtstämme).
 - Hennenanzahl je Stall mit Verlauf (auch rückwirkend, Zeitraum von–bis), Summe = Legeleistung; Ställe/Gruppen mit Hennen (Name und/oder Nummer).
 - Hell/Dunkel-Darstellung (pro Handy).
 - Backup/Wiederherstellung als JSON, Export als CSV für Excel.
@@ -72,7 +72,16 @@ CLAUDE.md              ← diese Datei
   Achtung: v6 kennt `lots` nicht und verwirft es, wenn es die Brut speichert → dann bleiben nur die Summen.
   **Bruteier (seit v7):** `sammel: { <stamm-id>: { <ei-id>: { d, n, g } } }`, höchstens `COLLECT_DAYS` = 21 Tage vom ältesten
   zum neuesten Ei. In Firestore als `broods/sammel-<stamm-id> { sammel: true, stamm, eier }` (deshalb keine neuen Regeln
-  nötig; v6 überspringt es, weil `start` fehlt), jedes Ei einzeln per merge. Beim Start der Brut wandern sie in `lot.ei`.
+  nötig; v6 überspringt es, weil `start` fehlt), jedes Ei einzeln per merge. In v7 wanderten sie beim Start der Brut in `lot.ei`.
+  **Einzelne Eier (seit v8):** Jedes Ei hat eine Nummer. In der Sammlung ist ein Eintrag = ein Ei (`n: 1`, dazu `nr`); Einträge ohne
+  `nr` stammen aus v7 (`unnumbered()`, Knopf „Jetzt nummerieren“). Beim Start der Brut wandern sie nach
+  `eier: { <brut-id>: { <ei-id>: { nr, s, d, g, f, a, c } } }` (f/a/c: 1 = gut, 0 = aussortiert, null = offen; strikt der Reihe nach).
+  Firestore: eigenes Dokument `broods/eier-<brut-id> { einzeln: true, brut, e }`, je Ei nur geänderte Felder per merge
+  (gleichzeitiges Schieren; ältere Versionen überspringen es und können es nicht überschreiben). Hat eine Brut Eier, berechnet
+  `lotsOf()` die Posten daraus (`x: true`); `lots` in der Brut ist dann nur eine Kopie für ältere Versionen. Ändern nur über
+  `setEggs()`/`syncLots()`. Nummern: `nextNr()` = höchste offene + 1 (Sammlung + laufende Bruten), `openNrs()` prüft doppelte.
+  Schritte: `STEPS`/`stepEggs()`/`stepDone()`. Auswertung: `eggClasses()` mit `sizeClass()` (Grenzen `eggLimits()`, nur dieses
+  Handy in `huehnerbuch.ansicht`) und `ageClass()` (Tage vom Legen bis Brutbeginn), nur abgeschlossene Bruten.
   Ohne eigene Stämme zeigt die App `PREP_STAMMS` (feste ids `stamm1`–`stamm3`); `ensureStamms()` speichert sie beim ersten Benutzen.
   `normalize()` läuft in `load()` ganz am Anfang des Skripts: Hilfen dafür als `function`, nicht als `const` – sonst
   wirft es, und `load()` startet mit leeren Daten.
@@ -118,7 +127,7 @@ CLAUDE.md              ← diese Datei
   `MARKER`, an dem `sw.js` erkennt, dass eine Seite wirklich das Hühnerbuch ist. Wird er umbenannt,
   findet die App Papas Daten nicht mehr und der Service Worker übernimmt keine Updates.
   Bei einer Änderung des Datenformats: neuen Schlüssel einführen **und** Migration vom alten schreiben.
-- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v7`), wenn sich Dateien oder die
+- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v8`), wenn sich Dateien oder die
   `ASSETS`-Liste ändern. Neue Dateien auch in `ASSETS` eintragen.
 - **`firestore.rules` wird nicht automatisch veröffentlicht.** Nach einer Änderung den Inhalt in der
   Firebase-Konsole unter *Firestore Database → Regeln* einfügen und „Veröffentlichen“ klicken.

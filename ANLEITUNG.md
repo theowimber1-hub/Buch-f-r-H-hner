@@ -126,24 +126,30 @@ Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweili
 - **Brut** (eigener Bereich unten in der Leiste, vor *Stall*): Oben steht wie beim Stall für **jede laufende
   Brut ein eigener Reiter** (*Berta · Tag 10 · Brutkasten · Tag 0 · … · + Brut*); ist der Tag gelb, steht heute
   etwas an. Darunter eine Zeile mit *Sammeln · Frühere · Auswertung · Stämme*.
-  - **Sammeln:** Bruteier je Stamm sammeln, **bis zu 21 Tage** (gezählt ab dem ältesten Ei). *+ Eier eintragen* →
-    Datum, Anzahl, Gewicht in Gramm (kann leer bleiben). Eier mit verschiedenem Gewicht einzeln eintragen; nach
-    *Hinzufügen* kann gleich das nächste gewogen werden. Man sieht je Stamm den Sammeltag, die Anzahl und das
-    Durchschnittsgewicht. Ein Tipp auf einen Eintrag ändert oder entfernt ihn. Am letzten Tag kommt beim
-    Eintragen ein gelber Hinweis. Die Bruteier zählen **nicht** zusätzlich in der Statistik.
-  - **Eine Brut:** *Eier einlegen und Brut starten* (oder *+ Brut*) → Glucke oder Brutkasten, Brutbeginn,
-    **Tierart** (bestimmt die Brutdauer, bei *andere* selbst eingeben) und **je Stamm Anzahl und Gewicht**.
-    Gesammelte Eier sind schon eingetragen; beim Start wird die Sammlung dieser Stämme geleert. In einer Brut
-    können also Eier aus mehreren Stämmen liegen, oder welche *ohne Stamm*.
-    Während der Brut trägt man bei jedem Stamm ein: **befruchtet** (nach dem 1. Schieren, Huhn: Tag 7),
-    **am Leben** (nach dem 2. Schieren, Huhn: Tag 18) und **geschlüpft**. Die Quoten stehen sofort darunter.
+  - **Sammeln:** Jedes Brutei bekommt eine **laufende Nummer**. Beim Stamm auf *+ Eier eintragen* tippen: Die App
+    schlägt die nächste freie Nummer vor, dazu Gewicht und Legetag. **Aufs Ei muss nur die Nummer.** Nach
+    *Hinzufügen* kommt gleich das nächste Ei. Die Nummern laufen über alle Stämme; liegt kein Ei mehr in der
+    Sammlung oder einer laufenden Brut, geht es wieder bei 1 los. Doppelte Nummern (z. B. zwei Handys ohne
+    Internet) meldet die App. Je Stamm **bis zu 21 Tage** ab dem ältesten Ei; sehr große Eier sind gelb.
+    Ein Tipp auf ein Ei ändert oder entfernt es. Eier von vor diesem Update bekommen ihre Nummern über
+    *Jetzt nummerieren*. Die Bruteier zählen **nicht** zusätzlich in der Statistik.
+  - **Eine Brut:** *Eier einlegen und Brut starten* (oder *+ Brut*) → Glucke oder Brutkasten, Brutbeginn und
+    **Tierart** (bestimmt die Brutdauer, bei *andere* selbst eingeben). Alle gesammelten Eier sind ausgewählt;
+    was noch nicht hinein soll, antippen – es bleibt in der Sammlung. Ohne Sammlung kann man je Stamm auch nur
+    Anzahl und Gewicht eintragen (dann ohne Auswertung nach Eigröße; über *Eier einzeln nummerieren* nachholbar).
+    Während der Brut gibt es drei Schritte: **1. Schieren**, **2. Schieren**, **Schlupf** (Huhn: Tag 7, 18, 21).
+    Angetippt werden immer nur die Nummern, die **raus** sind (unbefruchtet, abgestorben, nicht geschlüpft).
+    *Fertig* trägt alle übrigen als gut ein. Antippen korrigiert einzelne Eier auch später. Darunter stehen die
+    Quoten je Stamm. *Eierliste anzeigen* zeigt jedes Ei mit Stamm, Legetag, Gewicht und Ergebnis; ein Tipp
+    darauf ändert die Angaben.
     Solange eine Brut läuft, steht oben beim Eintragen ein Hinweis (an wichtigen Tagen gelb), ein Tipp darauf
-    öffnet genau diese Brut. Mit *Brut beenden* wandert sie zu *Frühere*. Über **ändern** lässt sich alles
-    korrigieren, mit *Brut wieder öffnen* läuft sie weiter.
+    öffnet genau diese Brut. Mit *Brut beenden* wandert sie zu *Frühere*, mit *Brut wieder öffnen* läuft sie weiter.
   - **Frühere:** alle abgeschlossenen Bruten. Antippen öffnet die Brut mit ihren Quoten, auch je Stamm.
   - **Auswertung:** Quoten über alle abgeschlossenen Bruten: **befruchtet** (von den eingelegten Eiern),
     **am Leben** nach dem 2. Schieren (von den befruchteten), **Schlupf** von den befruchteten und von allen
-    Eiern. Darunter der Vergleich nach Zuchtstamm (mit Durchschnittsgewicht), nach Glucke/Brutkasten, nach
+    Eiern. **Eigröße und Lagerdauer** zeigt für nummerierte Eier den Schlupf nach Gewicht (unter 55 g, 55 bis 60 g,
+    über 60 bis 65 g, über 65 g; änderbar über *Größenklassen ändern*, gilt je Handy) und nach Alter der Eier beim
+    Einlegen, für alle oder einen einzelnen Stamm. Darunter der Vergleich nach Zuchtstamm (mit Durchschnittsgewicht), nach Glucke/Brutkasten, nach
     Tierart und nach Jahr (sobald es mehrere gibt) und jede Brut einzeln.
   - **Stämme:** Drei Zuchtstämme sind vorbereitet (*Stamm 1* bis *Stamm 3*). Über *ändern* bekommen sie Name,
     **Hahn**, Hennen (aus den Ställen antippen) und Notiz; weitere lassen sich anlegen. Gibt es schon ein oder
