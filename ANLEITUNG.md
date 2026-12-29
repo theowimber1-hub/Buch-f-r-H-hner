@@ -154,6 +154,18 @@ Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweili
   - **Stämme:** Drei Zuchtstämme sind vorbereitet (*Stamm 1* bis *Stamm 3*). Über *ändern* bekommen sie Name,
     **Hahn**, Hennen (aus den Ställen antippen) und Notiz; weitere lassen sich anlegen. Gibt es schon ein oder
     zwei eigene Stämme, füllt *Auf 3 Stämme auffüllen* den Rest auf. Bei jedem Stamm stehen seine Quoten.
+- **Kasse** (Einnahmen und Ausgaben, zunächst ausgeschaltet): Einschalten unter **⚙️ → Kasse → Ein**, gilt nur für dieses
+  Handy. Die Einträge selbst sehen alle im Hühnerbuch, die die Kasse eingeschaltet haben.
+  - **Eintragen:** Unten auf der Seite *Eintragen* steht die Karte *Kasse* mit **+ Einnahme** (Eier, Bruteier, Tiere,
+    Sonstiges) und **+ Ausgabe** (Futter, Tiere, Bruteier, Zusätze & Verbrauch, Anschaffung). Ein Eintrag gilt für den oben
+    gewählten Tag. Zu jedem Eintrag gibt es einen Kommentar.
+  - **Normalpreis:** Beim Eierverkauf über *Normalpreis hinterlegen* den Preis für 10 Eier (und wenn gewünscht für 6)
+    merken. Die App rechnet ihn für 6, 10, 20 … Eier aus, jeder Betrag lässt sich überschreiben (z. B. Freundespreis).
+  - **Futter:** Säcke, kg je Sack und Gesamtpreis; die App zeigt die Gesamtmenge und den Preis je kg. Loses Futter:
+    *Säcke* leer lassen und die Kilo eintragen.
+  - **Jahresbilanz:** *Statistik → Kasse* (oder *Jahresbilanz ›* in der Kasse): was übrig bleibt oder draufgezahlt wurde, auch
+    ohne Anschaffungen, dazu verkaufte Eier, Säcke und Kilo Futter usw. Ein Tipp auf einen Eintrag ändert oder löscht ihn.
+    Die Kasse eines Jahres lässt sich als Tabelle für Excel speichern.
 - **Schnelleintrag:** **Lange auf das App-Symbol drücken** → *+1 Hellbraun*, *+1 Grün*
   oder *+1 Creme*. Das Ei wird sofort für heute eingetragen. Wer sich vertippt, nimmt es in der App
   mit − wieder weg. Tipp: Den Eintrag kann man aus dem Menü auch direkt als eigenes

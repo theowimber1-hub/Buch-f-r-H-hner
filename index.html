@@ -399,6 +399,25 @@ applyTheme();
   .stag { font-size: 12px; color: var(--accent-t); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; margin-left: 4px; white-space: nowrap; }
   .cnote { font-size: 14px; color: var(--ink2); white-space: pre-wrap; }
 
+  /* Kasse */
+  .kr { display: flex; gap: 10px; align-items: baseline; width: 100%; padding: 9px 0; border: 0; border-top: 1px dashed var(--line); background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; }
+  button.kr { cursor: pointer; }
+  .kr .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .kr .nm small { display: block; color: var(--muted); font-size: 12px; }
+  .kr .eu { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kr .eu.plus, .kbig.plus { color: var(--accent-t); }
+  .kr.sum { border-top: 1px solid var(--line); font-weight: 700; }
+  .kform { margin-top: 10px; padding: 12px; background: var(--moss-l); border-radius: 12px; }
+  .kform .chips { margin: 8px 0 10px; }
+  .kform .chip { padding: 7px 12px; font: inherit; font-size: 14px; }
+  .kform .chips.quick { margin: 8px 0 0; }
+  .kform input { width: 100%; min-width: 0; min-height: 46px; }
+  .kgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; }
+  .kform .hint { color: var(--ink2); }
+  .klive { min-height: 22px; margin: 6px 0 2px; }
+  .kpreis { margin: 6px 0; padding: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .kbig { font-family: var(--serif); font-weight: 700; font-size: 38px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+
   /* Hennen-Verlauf */
   .hist .past { padding: 8px 0; }
 
@@ -628,6 +647,19 @@ const PRESETS = [
   { name: "Olivgrün",    hex: "#8C8F58" },
   { name: "Blau",        hex: "#A9C7CC" },
 ];
+// Kasse: Kategorien der Einnahmen (e) und Ausgaben (a). Die ids stehen in den Daten – nicht ändern.
+// n = Feld „Anzahl“ mit [Einzahl, Mehrzahl]; eg = Beispiel für den Kommentar
+const KATS = {
+  e: [{ id: "eier", name: "Eier", n: ["Ei", "Eier"], eg: "z. B. an wen" },
+      { id: "bruteier", name: "Bruteier", n: ["Brutei", "Bruteier"], eg: "z. B. Stamm oder an wen" },
+      { id: "tiere", name: "Tiere", n: ["Tier", "Tiere"], eg: "z. B. 2 Junghennen, 1 Hahn" },
+      { id: "sonst", name: "Sonstiges", eg: "z. B. Mist, Federn, alter Stall" }],
+  a: [{ id: "futter", name: "Futter", eg: "z. B. Legemehl, Weizen, Fertigmischung" },
+      { id: "tiere", name: "Tiere", n: ["Tier", "Tiere"], eg: "z. B. 3 Junghennen" },
+      { id: "bruteier", name: "Bruteier", n: ["Brutei", "Bruteier"], eg: "z. B. Rasse oder Züchter" },
+      { id: "zusatz", name: "Zusätze & Verbrauch", eg: "z. B. Vitamine, Einstreu, Kalk" },
+      { id: "invest", name: "Anschaffung", eg: "z. B. Futterautomat, Zaun" }],
+};
 const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const MONTHS_S = ["J","F","M","A","M","J","J","A","S","O","N","D"];
 const WD_S = ["So","Mo","Di","Mi","Do","Fr","Sa"];
@@ -680,7 +712,7 @@ function cleanStamm(x) {
 }
 function blank() {
   return { v: 1, settings: { name: "Hühnerbuch", welcomed: false, lastBackup: null },
-           hens: [{ from: todayKey(), n: 6 }], days: {}, broods: [], sammel: {}, eier: {},
+           hens: [{ from: todayKey(), n: 6 }], days: {}, broods: [], sammel: {}, eier: {}, kasse: {}, preis: { z: null, s: null },
            colors: DEFAULT_COLORS.map(c => ({ ...c })), groups: [], stamms: [] };
 }
 function normalize(s) {
@@ -694,6 +726,7 @@ function normalize(s) {
   const ei = {};
   if (s.eier && typeof s.eier === "object") for (const id in s.eier) if (s.eier[id] && typeof s.eier[id] === "object") ei[id] = cleanBrutEggs(s.eier[id]);
   s.eier = ei;
+  s.kasse = cleanKasse(s.kasse); s.preis = cleanPreis(s.preis); // seit v9
   const cols = Array.isArray(s.colors) ? s.colors.filter(c => c && c.id).map(cleanColor) : [];
   s.colors = cols.length ? cols : DEFAULT_COLORS.map(c => ({ ...c }));
   s.groups = Array.isArray(s.groups) ? s.groups.filter(g => g && g.id).map(cleanGroup) : [];
@@ -879,6 +912,51 @@ function cleanLots(l) {
     if (x.x) o.x = true;
     return o;
   });
+}
+/* ---------- Kasse ---------- */
+// Einträge: { <id>: { d: Datum, t: "e" Einnahme | "a" Ausgabe, k: Kategorie aus KATS, n: Anzahl (bei Futter: Säcke),
+// kg: kg je Sack (ohne Säcke: kg gesamt), p: Betrag in Cent, c: Kommentar } }. Beträge immer in ganzen Cent.
+function cleanKasse(m) {
+  const o = {};
+  if (m && typeof m === "object") for (const id of Object.keys(m)) {
+    const x = m[id];
+    if (!/^[a-z0-9]{1,40}$/i.test(id) || !x || !DAY_RE.test(x.d) || (x.t !== "e" && x.t !== "a") || !KATS[x.t].some(k => k.id === x.k) || intIn(x.p, 0, 1e8) == null) continue;
+    o[id] = { d: x.d, t: x.t, k: x.k, n: intIn(x.n, 1, 99999), kg: typeof x.kg === "number" && x.kg > 0 && x.kg <= 1e5 ? Math.round(x.kg * 100) / 100 : null,
+      p: x.p, c: typeof x.c === "string" ? x.c.slice(0, 200) : "" };
+  }
+  return o;
+}
+// Normalpreis für verkaufte Eier in Cent: z = 10 Eier, s = 6 Eier (null = nicht hinterlegt)
+function cleanPreis(x) { x = x || {}; return { z: intIn(x.z, 1, 1e6), s: intIn(x.s, 1, 1e6) }; }
+const kasseOn = () => Pref.get("kasse") === true; // je Handy, in den Einstellungen
+const kasseList = f => Object.entries(S.kasse).map(([id, x]) => ({ id, ...x })).filter(f).sort((a, b) => a.d !== b.d ? (a.d < b.d ? 1 : -1) : a.id < b.id ? 1 : -1);
+const katOf = (t, k) => KATS[t].find(x => x.id === k) || KATS[t][0];
+const euro = c => (c / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0€";
+const euroIn = c => c == null ? "" : (c / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+const fmtKg = v => v.toLocaleString("de-DE", { maximumFractionDigits: 2 }) + "\u00a0kg";
+// „5“, „5,50“, „5.50“, „1.250,00 €“ → Zahl; leer = null, unlesbar = undefined
+function parseNum(t, dec) {
+  t = String(t).replace(/[€\s]/g, "");
+  if (!t) return null;
+  if (t.includes(",")) t = t.replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  return new RegExp(`^\\d{1,7}(\\.\\d{0,${dec}})?$`).test(t) ? +t : undefined;
+}
+const parseEuro = t => { const v = parseNum(t, 2); return v == null ? v : v <= 1e6 ? Math.round(v * 100) : undefined; };
+const parseCount = t => { t = String(t).trim(); return t === "" ? null : /^\d{1,5}$/.test(t) && +t > 0 ? +t : undefined; };
+// Normalpreis für n Eier: volle Zehner nach dem 10er-Preis, volle Sechser nach dem 6er-Preis, sonst anteilig
+function eggPrice(n) {
+  const { z, s } = S.preis;
+  if (!n || (z == null && s == null)) return null;
+  if (s != null && (z == null || (n % 10 && n % 6 === 0))) return Math.round(n * s / 6);
+  return Math.round(n * z / 10);
+}
+const kgTotal = x => x.kg == null ? null : x.kg * (x.n || 1);
+const sacks = n => `${fmtNum(n)} ${n === 1 ? "Sack" : "Säcke"}`;
+function kasseLabel(x) {
+  const k = katOf(x.t, x.k);
+  if (x.k === "futter") return "Futter" + (x.n ? ` · ${sacks(x.n)}` : "") + (x.kg != null ? ` · ${fmtKg(kgTotal(x))}` : "");
+  return k.n && x.n ? `${fmtNum(x.n)} ${k.n[x.n === 1 ? 0 : 1]} ${x.t === "e" ? "verkauft" : "gekauft"}` : k.name;
 }
 // Vorbereitete Stämme, solange noch keiner angelegt ist. Feste ids, damit zwei Handys dieselben anlegen;
 // gespeichert werden sie erst beim ersten Benutzen (ensureStamms).
@@ -1104,6 +1182,7 @@ const UI = {
   tab: "tag", back: "stall", day: todayKey(), month: null, year: new Date().getFullYear(),
   broodEdit: null, step: null, stepB: null, eggTab: null, brutEgg: null, ausStamm: null, limEdit: false, eggAdd: null, eggEdit: null, eggDate: null, eggAll: null, brut: null, stammEdit: null, lastArt: null,
   hensEdit: false, group: Pref.get("group") || null, henEdit: null, bulk: false, gEdit: false,
+  kf: null, kPreis: false, statTab: "eier", kAll: false,
 };
 const view = document.getElementById("view");
 
@@ -1129,7 +1208,7 @@ function refresh() {
 document.addEventListener("focusout", () => {
   setTimeout(() => { if (pendingRender && !typing()) render(); }, 600);
 });
-function go(tab) { UI.tab = tab; render(); window.scrollTo(0, 0); }
+function go(tab) { UI.kf = null; UI.kPreis = false; UI.tab = tab; render(); window.scrollTo(0, 0); }
 
 /* =================== EINTRAGEN =================== */
 function renderDay() {
@@ -1199,6 +1278,8 @@ function renderDay() {
       <textarea id="note" placeholder="z. B. Mauser, Glucke, Windei, neues Futter …">${esc(rec.n || "")}</textarea>
     </section>
 
+    ${kasseOn() ? kasseCard(k) : ""}
+
     <section class="card">
       <h2 class="sec">Letzte 14 Tage</h2>
       ${barChart14(t, k)}
@@ -1217,6 +1298,172 @@ function renderDay() {
     nt = setTimeout(() => s.classList.remove("on"), 1200);
   });
 }
+/* =================== KASSE =================== */
+// UI.kf = offenes Formular: { id (null = neu), t, k, d, n, kg, p, c, auto }. n/kg/p/c sind der getippte Text und werden bei
+// jeder Eingabe gemerkt, damit ein Neuzeichnen (Abgleich) nichts verliert. auto = Preis folgt noch dem Normalpreis.
+function kasseNew(t) {
+  UI.kPreis = false;
+  UI.kf = { id: null, t, k: KATS[t][0].id, d: UI.day, n: "", kg: "", p: "", c: "", auto: true };
+  kasseDefaults();
+}
+function kasseDefaults() { // Vorschläge je Kategorie, nur für neue Einträge
+  const f = UI.kf; if (f.id) return;
+  if (f.k === "eier") { if (!f.n) f.n = "10"; }
+  else if (f.k === "futter") {
+    if (!f.n) f.n = "1";
+    const last = kasseList(x => x.k === "futter" && x.kg != null)[0];
+    if (!f.kg && last) f.kg = String(last.kg).replace(".", ",");
+  }
+  kasseAuto();
+}
+function kasseAuto() {
+  const f = UI.kf; if (!f.auto) return;
+  const np = f.t === "e" && f.k === "eier" ? eggPrice(parseCount(f.n)) : null;
+  f.p = np == null ? "" : euroIn(np);
+}
+function kasseEdit(id) {
+  const x = S.kasse[id]; if (!x) return;
+  UI.kPreis = false;
+  UI.kf = { id, t: x.t, k: x.k, d: x.d, n: x.n == null ? "" : String(x.n), kg: x.kg == null ? "" : String(x.kg).replace(".", ","), p: euroIn(x.p), c: x.c, auto: false };
+}
+function kasseLive() {
+  const f = UI.kf, n = parseCount(f.n), p = parseEuro(f.p);
+  if (f.t === "e" && f.k === "eier") {
+    const { z, s } = S.preis, np = eggPrice(n), edit = `<button class="linkbtn" data-act="kp-edit">${z == null && s == null ? "Normalpreis hinterlegen" : "ändern"}</button>`;
+    if (z == null && s == null) return edit;
+    if (np != null && p !== np) return `Normalpreis: ${euro(np)} <button class="linkbtn" data-act="k-normal">übernehmen</button>${edit}`;
+    return `Normalpreis: ${[z != null && `10 Eier ${euro(z)}`, s != null && `6 Eier ${euro(s)}`].filter(Boolean).join(", ")} ${edit}`;
+  }
+  if (f.k === "futter") {
+    const kg = parseNum(f.kg, 2); if (!kg || n === undefined) return "";
+    const tot = kg * (n || 1);
+    return `Zusammen ${fmtKg(tot)}${p ? ` · ${euro(p / tot)} je kg` : ""}`;
+  }
+  return "";
+}
+function kasseForm() {
+  const f = UI.kf, kat = katOf(f.t, f.k), eier = f.t === "e" && f.k === "eier", futter = f.k === "futter";
+  const old = [...new Set(kasseList(x => x.t === f.t && x.k === f.k && x.c).map(x => x.c))].slice(0, 12);
+  const inp = (id, label, v, extra) => `<div><label class="f" for="${id}">${label}</label><input type="text" id="${id}" class="kin" autocomplete="off" value="${esc(v)}" ${extra}></div>`;
+  return `<div class="kform" id="kForm">
+    <b>${f.id ? (f.t === "e" ? "Einnahme ändern" : "Ausgabe ändern") : (f.t === "e" ? "Neue Einnahme" : "Neue Ausgabe") + (UI.day === todayKey() ? "" : ` am ${fmtDate(UI.day)}`)}</b>
+    <div class="chips">${KATS[f.t].map(k => `<button class="chip ${k.id === f.k ? "on" : ""}" data-act="k-kat" data-k="${k.id}" aria-pressed="${k.id === f.k}">${esc(k.name)}</button>`).join("")}</div>
+    ${f.id ? `<label class="f" for="kD">Datum</label><input type="date" id="kD" class="kin" max="${todayKey()}" value="${f.d}" style="margin-bottom:8px">` : ""}
+    <div class="kgrid">
+      ${kat.n ? inp("kN", "Anzahl", f.n, 'inputmode="numeric" maxlength="5"') : ""}
+      ${futter ? inp("kN", "Säcke", f.n, 'inputmode="numeric" maxlength="5"') + inp("kKg", "kg je Sack", f.kg, 'inputmode="decimal" maxlength="8"') : ""}
+      ${inp("kP", kat.n || futter ? "€ gesamt" : "Betrag in €", f.p, 'inputmode="decimal" maxlength="12" placeholder="0,00"')}
+    </div>
+    ${eier ? `<div class="chips quick">${[6, 10, 20, 30].map(n => `<button class="chip ${f.n === String(n) ? "on" : ""}" data-act="k-n" data-n="${n}">${n}</button>`).join("")}</div>` : ""}
+    ${eier || futter ? `<div class="hint klive" id="kLive">${kasseLive()}</div>` : ""}
+    ${eier && UI.kPreis ? `<div class="kpreis"><div class="kgrid">
+        ${inp("kPz", "10 Eier (€)", f.pz, 'inputmode="decimal" maxlength="8" placeholder="5,00"')}
+        ${inp("kPs", "6 Eier (€)", f.ps, 'inputmode="decimal" maxlength="8" placeholder="anteilig"')}
+      </div><div class="hint" style="margin-top:6px">Wird beim Verkauf vorgeschlagen, du kannst ihn jedes Mal überschreiben. Frühere Verkäufe bleiben, wie sie sind.</div>
+      <div class="btnrow"><button class="btn small" data-act="kp-close">Abbrechen</button><button class="btn small primary" data-act="kp-save">Preis merken</button></div></div>` : ""}
+    <label class="f" for="kC" style="margin-top:8px">Kommentar</label>
+    <input type="text" id="kC" class="kin" maxlength="200" autocomplete="off" list="kOld" placeholder="${esc(kat.eg)}" value="${esc(f.c)}">
+    <datalist id="kOld">${old.map(c => `<option value="${esc(c)}"></option>`).join("")}</datalist>
+    <div class="btnrow"><button class="btn small" data-act="k-close">Abbrechen</button><button class="btn small primary" data-act="k-save">Speichern</button></div>
+    ${f.id ? `<button class="linkbtn" data-act="k-del">Eintrag löschen</button>` : ""}
+  </div>`;
+}
+const kasseRow = (x, date) => UI.kf && UI.kf.id === x.id ? kasseForm() : `<button class="kr" data-act="k-edit" data-id="${esc(x.id)}">
+  <span class="nm">${kasseLabel(x)}${date || x.c ? `<small>${[date && fmtShort(x.d), x.c && esc(x.c)].filter(Boolean).join(" · ")}</small>` : ""}</span>
+  <span class="eu ${x.t === "e" ? "plus" : ""}">${x.t === "e" ? "+" : "−"}${euro(x.p)}</span></button>`;
+function kasseCard(k) {
+  const l = kasseList(x => x.d === k);
+  return `<section class="card" id="kasseCard">
+    <div class="sechead"><h2 class="sec">Kasse</h2><button class="pen" data-act="k-bilanz">Jahresbilanz ›</button></div>
+    ${l.map(x => kasseRow(x)).join("")}
+    ${UI.kf && !UI.kf.id ? kasseForm() : `<div class="btnrow"><button class="btn small" data-act="k-new" data-t="e">+ Einnahme</button><button class="btn small" data-act="k-new" data-t="a">+ Ausgabe</button></div>`}
+  </section>`;
+}
+// Tag gewechselt: ein geöffneter alter Eintrag gehört nicht mehr hierher, ein neuer bleibt offen und gilt für den neuen Tag
+function kasseLeave() { if (UI.kf && UI.kf.id) { UI.kf = null; UI.kPreis = false; } }
+function kasseInput(el) { // merkt Getipptes und rechnet mit, ohne neu zu zeichnen
+  const f = UI.kf; if (!f) return;
+  const key = { kN: "n", kKg: "kg", kP: "p", kC: "c", kD: "d", kPz: "pz", kPs: "ps" }[el.id]; if (!key) return;
+  f[key] = el.value;
+  if (key === "p") f.auto = !f.id && el.value.trim() === "";
+  if (key === "n") {
+    if (f.auto && !f.id) { kasseAuto(); document.getElementById("kP").value = f.p; }
+    view.querySelectorAll('[data-act="k-n"]').forEach(b => b.classList.toggle("on", b.dataset.n === f.n.trim()));
+  }
+  const live = document.getElementById("kLive"); if (live) live.innerHTML = kasseLive();
+}
+function kasseSave() {
+  const f = UI.kf; if (!f) return;
+  const bad = (msg, id) => { toast(msg); const e = document.getElementById(id); if (e) e.focus(); };
+  const kat = katOf(f.t, f.k), futter = f.k === "futter", d = f.id ? f.d : UI.day;
+  if (!DAY_RE.test(d) || d > todayKey()) return bad("Bitte ein gültiges Datum wählen", "kD");
+  const n = kat.n || futter ? parseCount(f.n) : null, kg = futter ? parseNum(f.kg, 2) : null, p = parseEuro(f.p);
+  if (n === undefined || (kat.n && n == null)) return bad(futter ? "Bitte die Säcke als ganze Zahl eingeben" : "Bitte eine Anzahl eingeben", "kN");
+  if (kg === undefined || kg === 0 || kg > 1e5) return bad("Bitte das Gewicht in kg eingeben, z. B. 25", "kKg");
+  if (p == null) return bad("Bitte einen Betrag eingeben, z. B. 5 oder 4,50", "kP");
+  if (f.id && !S.kasse[f.id]) { UI.kf = null; render(); return toast("Dieser Eintrag wurde inzwischen gelöscht"); }
+  const id = f.id || newId(), was = S.kasse[id], x = { d, t: f.t, k: f.k, n, kg, p, c: f.c.trim().slice(0, 200) };
+  S.kasse[id] = x; save(); Cloud.call("kasseSet", id, x, was ? was.d : null); buzz();
+  UI.kf = null; UI.kPreis = false; render();
+  toast(`${kasseLabel(x)}: ${x.t === "e" ? "+" : "−"}${euro(p)} gespeichert ✓`);
+}
+const statTabs = () => kasseOn() ? `<div class="seg" role="group" aria-label="Auswertung" style="margin:8px 0 12px">${[["eier", "Eier"], ["kasse", "Kasse"]].map(([v, l]) =>
+  `<button data-act="stat-tab" data-v="${v}" class="${UI.statTab === v ? "on" : ""}" aria-pressed="${UI.statTab === v}">${l}</button>`).join("")}</div>` : "";
+function kasseSum(l) { // Summen einer Kategorie
+  const o = { p: 0, n: 0, kg: 0, pn: 0, pkg: 0 };
+  l.forEach(x => { o.p += x.p; if (x.n) { o.n += x.n; o.pn += x.p; } const g = kgTotal(x); if (g != null) { o.kg += g; o.pkg += x.p; } });
+  return o;
+}
+function renderBilanz() {
+  const Y = UI.year, nowY = new Date().getFullYear(), l = kasseList(x => +x.d.slice(0, 4) === Y);
+  const minY = Object.values(S.kasse).reduce((m, x) => Math.min(m, +x.d.slice(0, 4)), nowY);
+  const sum = t => l.reduce((a, x) => a + (x.t === t ? x.p : 0), 0), inn = sum("e"), out = sum("a"), res = inn - out;
+  const inv = l.reduce((a, x) => a + (x.k === "invest" ? x.p : 0), 0);
+  const block = (t, title, total) => `<section class="card"><h2 class="sec">${title}</h2>${KATS[t].map(k => {
+      const xs = l.filter(x => x.t === t && x.k === k.id); if (!xs.length) return "";
+      const o = kasseSum(xs), sub = k.id === "futter" ? [o.n && sacks(o.n), o.kg && fmtKg(o.kg), o.kg && o.pkg && `Ø ${euro(o.pkg / o.kg)} je kg`]
+        : k.n ? [`${fmtNum(o.n)} ${k.n[o.n === 1 ? 0 : 1]}`, o.n && `Ø ${euro(o.pn / o.n)} je ${k.n[0]}`] : [`${xs.length} ${xs.length === 1 ? "Eintrag" : "Einträge"}`];
+      return `<div class="kr"><span class="nm">${esc(k.name)}<small>${sub.filter(Boolean).join(" · ")}</small></span><span class="eu">${euro(o.p)}</span></div>`;
+    }).join("") || `<div class="hint">Nichts eingetragen.</div>`}
+    ${total ? `<div class="kr sum"><span class="nm">Zusammen</span><span class="eu">${euro(total)}</span></div>` : ""}</section>`;
+  const show = UI.kAll || l.length <= 12 ? l : l.slice(0, 10);
+  view.innerHTML = `${statTabs()}
+    <div class="monthnav">
+      <button class="iconbtn" data-act="prevyear" ${Y <= minY ? "disabled" : ""} aria-label="Vorheriges Jahr">‹</button>
+      <b>${Y}</b>
+      <button class="iconbtn" data-act="nextyear" ${Y >= nowY ? "disabled" : ""} aria-label="Nächstes Jahr">›</button>
+    </div>
+    ${!l.length ? `<section class="card empty">Für ${Y} ist noch nichts eingetragen.<br>Einnahmen und Ausgaben trägst du unter „Eintragen“ ganz unten in der Kasse ein.</section>` : `
+    <section class="card">
+      <div class="hint">${res >= 0 ? "Übrig geblieben" : "Draufgezahlt"} ${Y}</div>
+      <div class="kbig ${res >= 0 ? "plus" : ""}">${euro(Math.abs(res))}</div>
+      <div class="tiles" style="margin-top:12px">
+        <div class="tile"><div class="v" style="font-size:22px">${euro(inn)}</div><div class="k">Einnahmen</div></div>
+        <div class="tile"><div class="v" style="font-size:22px">${euro(out)}</div><div class="k">Ausgaben</div></div>
+      </div>
+      ${inv ? `<div class="hint" style="margin-top:10px">Ohne Anschaffungen: ${euro(Math.abs(res + inv))} ${res + inv >= 0 ? "übrig" : "draufgezahlt"}</div>` : ""}
+    </section>
+    ${block("e", "Einnahmen", inn)}
+    ${block("a", "Ausgaben", out)}
+    <section class="card">
+      <h2 class="sec">Alle Einträge ${Y}</h2>
+      ${show.map(x => kasseRow(x, true)).join("")}
+      ${show.length < l.length ? `<button class="btn small" data-act="k-all">Alle ${l.length} anzeigen</button>` : ""}
+      <button class="btn small" data-act="k-csv">Kasse ${Y} als Tabelle (Excel)</button>
+    </section>`}`;
+}
+function exportKasse(Y) {
+  const q = s => `"${String(s).replace(/"/g, '""')}"`, num = v => v == null ? "" : String(v).replace(".", ",");
+  let out = ["Datum", "Art", "Kategorie", "Anzahl / Säcke", "kg gesamt", "Einnahme (€)", "Ausgabe (€)", "Kommentar"].map(q).join(";") + "\r\n";
+  kasseList(x => +x.d.slice(0, 4) === Y).reverse().forEach(x => {
+    const kg = kgTotal(x);
+    out += [fmtD(x.d), x.t === "e" ? "Einnahme" : "Ausgabe", q(katOf(x.t, x.k).name), num(x.n), num(kg == null ? null : Math.round(kg * 100) / 100),
+      x.t === "e" ? euroIn(x.p) : "", x.t === "a" ? euroIn(x.p) : "", q(x.c)].join(";") + "\r\n";
+  });
+  download(new File(["\ufeff" + out], `huehnerbuch-kasse-${Y}.csv`, { type: "text/csv" }));
+  toast("Tabelle gespeichert ✓");
+}
+
 function sumRange(a, b) { let s = 0; for (let k = a; k <= b; k = addDays(k, 1)) s += dayTotal(k); return s; }
 
 // Der Korb füllt sich mit den Farben der eingetragenen Eier. Passen nicht alle hinein,
@@ -1381,9 +1628,10 @@ function renderCal() {
 
 /* =================== STATISTIK =================== */
 function renderStats() {
+  if (kasseOn() && UI.statTab === "kasse") return renderBilanz();
   const Y = UI.year, nowY = new Date().getFullYear();
   const fk = firstKey();
-  if (!fk) { view.innerHTML = `<section class="card empty">Noch keine Eier eingetragen.<br>Sobald du ein paar Tage erfasst hast, siehst du hier deine Auswertung.</section>`; return; }
+  if (!fk) { view.innerHTML = `${statTabs()}<section class="card empty">Noch keine Eier eingetragen.<br>Sobald du ein paar Tage erfasst hast, siehst du hier deine Auswertung.</section>`; return; }
   const minY = parseKey(fk).getFullYear();
   const st = stats(`${Y}-01-01`, `${Y}-12-31`);
   const all = stats(fk, todayKey());
@@ -1405,7 +1653,7 @@ function renderStats() {
       return `<div class="colrow">${eggSvg(c.hex)}<span class="nm">${esc(c.name || "Ohne Namen")}<small>${fmtNum(n)} ${n === 1 ? "Ei" : "Eier"}</small></span><span class="pc">${n > 0 && p === 0 ? "&lt;&nbsp;1" : fmtNum(p)}&nbsp;%</span></div>`;
     }).join("")}` : `<div class="hint">Keine Daten.</div>`;
 
-  view.innerHTML = `
+  view.innerHTML = `${statTabs()}
     <div class="monthnav" style="margin-top:4px">
       <button class="iconbtn" data-act="prevyear" ${Y <= minY ? "disabled" : ""} aria-label="Vorheriges Jahr">‹</button>
       <b>${Y}</b>
@@ -2017,6 +2265,14 @@ function renderSettings() {
       <div class="hint" style="margin-top:8px">Gilt nur für dieses Handy. „Wie Handy“ folgt der Einstellung des Handys.</div>
     </section>
 
+    <section class="card">
+      <h2 class="sec">Kasse</h2>
+      <div class="hint" style="margin-bottom:8px">Einnahmen und Ausgaben festhalten: verkaufte Eier und Tiere, Futter, Anschaffungen. Steht dann unten beim Eintragen, die Jahresbilanz in der Statistik.</div>
+      <div class="seg" role="group" aria-label="Kasse">${[["0", "Aus"], ["1", "Ein"]].map(([v, l]) =>
+        `<button data-act="kasse-on" data-v="${v}" class="${kasseOn() === (v === "1") ? "on" : ""}" aria-pressed="${kasseOn() === (v === "1")}">${l}</button>`).join("")}</div>
+      <div class="hint" style="margin-top:8px">Ein und Aus gilt nur für dieses Handy, Einträge gehen dabei nicht verloren.${Cloud.user ? " Die Einträge selbst teilen sich alle im Hühnerbuch." : ""}</div>
+    </section>
+
     ${Cloud.card()}
 
     <section class="card">
@@ -2047,6 +2303,7 @@ function renderSettings() {
 view.addEventListener("input", e => {
   const el = e.target;
   if (el.classList.contains("lotin")) { lotInput(el, false); return; }
+  if (el.classList.contains("kin")) { kasseInput(el); return; }
   if (el.id === "nameIn") {
     S.settings.name = el.value; save(); renderHeader(); Cloud.call("name", el.value);
   } else if (el.classList.contains("cName") || el.classList.contains("cNote")) {
@@ -2063,6 +2320,7 @@ view.addEventListener("input", e => {
 view.addEventListener("change", e => {
   const el = e.target;
   if (el.classList.contains("lotin")) { lotInput(el, true); return; }
+  if (el.classList.contains("kin")) { kasseInput(el); return; }
   if (el.id === "bArt") { const w = document.getElementById("bDaysWrap"); if (w) w.hidden = el.value !== "eigen"; return; }
   if (el.classList.contains("cHex")) {
     const c = colorById(el.dataset.id); if (!c) return;
@@ -2073,6 +2331,7 @@ view.addEventListener("focusout", e => { if (e.target.matches("input, textarea")
 view.addEventListener("keydown", e => {
   if (e.key === "Enter" && (e.target.id === "egG" || e.target.id === "egNr")) { e.preventDefault(); const k = view.querySelector('[data-act="eg-save"]'); if (k) k.click(); }
   if (e.key === "Enter" && e.target.classList.contains("lotin")) e.target.blur();
+  if (e.key === "Enter" && e.target.classList.contains("kin")) { e.preventDefault(); const k = view.querySelector(`[data-act="${/^kP[zs]$/.test(e.target.id) ? "kp-save" : "k-save"}"]`); if (k) k.click(); }
   if (e.key === "Enter" && (e.target.id === "hName" || e.target.id === "hNr")) { e.preventDefault(); addHen(); }
   if (e.key === "Enter" && e.target.id === "gName") { e.preventDefault(); UI.gEdit = false; Cloud.call("flush"); render(); }
 });
@@ -2161,18 +2420,18 @@ document.addEventListener("click", e => {
       if (!e2[c]) delete e2[c];
       putDay(UI.day, { e: e2, n: r.n || "" }); Cloud.call("inc", UI.day, c, d); buzz(); render(); break;
     }
-    case "prevday": UI.day = addDays(UI.day, -1); render(); break;
-    case "nextday": UI.day = addDays(UI.day, 1); render(); break;
-    case "today": UI.day = todayKey(); render(); break;
-    case "pickday": UI.day = el.dataset.k; render(); break;
+    case "prevday": kasseLeave(); UI.day = addDays(UI.day, -1); render(); break;
+    case "nextday": kasseLeave(); UI.day = addDays(UI.day, 1); render(); break;
+    case "today": kasseLeave(); UI.day = todayKey(); render(); break;
+    case "pickday": kasseLeave(); UI.day = el.dataset.k; render(); break;
     case "openday": UI.day = el.dataset.k; go("tag"); break;
     case "prevmonth": case "nextmonth": {
       let [Y, M] = UI.month; M += act === "nextmonth" ? 1 : -1;
       if (M < 0) { M = 11; Y--; } if (M > 11) { M = 0; Y++; }
       UI.month = [Y, M]; render(); break;
     }
-    case "prevyear": UI.year--; render(); break;
-    case "nextyear": UI.year++; render(); break;
+    case "prevyear": UI.kf = null; UI.kAll = false; UI.year--; render(); break;
+    case "nextyear": UI.kf = null; UI.kAll = false; UI.year++; render(); break;
     case "pickmonth": showMonth(_months, +el.dataset.m); break;
     // (Knöpfe von „Gemeinsam nutzen“ heißen cl-… und werden in sync.js behandelt)
     case "gosammeln": UI.brut = "sammeln"; go("brut"); break;
@@ -2527,6 +2786,33 @@ document.addEventListener("click", e => {
       UI.stammEdit = null; saveStamms(); render(); break;
     }
 
+    // Kasse
+    case "kasse-on": Pref.set("kasse", el.dataset.v === "1"); if (!kasseOn()) UI.statTab = "eier"; render(); toast(kasseOn() ? "Kasse steht jetzt unten beim Eintragen ✓" : "Kasse ausgeblendet"); break;
+    case "stat-tab": UI.kf = null; UI.statTab = el.dataset.v; render(); break;
+    case "k-bilanz": UI.statTab = "kasse"; UI.kAll = false; UI.year = +UI.day.slice(0, 4); go("statistik"); break;
+    case "k-new": kasseNew(el.dataset.t); render(); document.getElementById("kForm").scrollIntoView({ block: "center" }); break;
+    case "k-edit": kasseEdit(el.dataset.id); render(); { const f = document.getElementById("kForm"); if (f) f.scrollIntoView({ block: "center" }); } break;
+    case "k-close": UI.kf = null; UI.kPreis = false; render(); break;
+    case "k-kat": UI.kf.k = el.dataset.k; UI.kPreis = false; if (!UI.kf.id) { UI.kf.n = UI.kf.kg = ""; } kasseDefaults(); render(); break;
+    case "k-n": { const i = document.getElementById("kN"); i.value = el.dataset.n; kasseInput(i); break; }
+    case "k-normal": { const p = eggPrice(parseCount(UI.kf.n)); if (p == null) break; UI.kf.p = euroIn(p); UI.kf.auto = !UI.kf.id; render(); break; }
+    case "k-save": kasseSave(); break;
+    case "k-del": {
+      const id = UI.kf && UI.kf.id, x = id && S.kasse[id]; if (!x) break;
+      if (!confirm(`„${kasseLabel(x)}“ vom ${fmtD(x.d)} (${euro(x.p)}) löschen?`)) break;
+      delete S.kasse[id]; save(); Cloud.call("kasseDel", id, x.d); UI.kf = null; render(); toast("Gelöscht"); break;
+    }
+    case "k-all": UI.kAll = true; render(); break;
+    case "k-csv": exportKasse(UI.year); break;
+    case "kp-edit": UI.kPreis = true; UI.kf.pz = euroIn(S.preis.z); UI.kf.ps = euroIn(S.preis.s); render(); document.getElementById("kPz").focus(); break;
+    case "kp-close": UI.kPreis = false; render(); break;
+    case "kp-save": {
+      const z = parseEuro(UI.kf.pz), s = parseEuro(UI.kf.ps);
+      if (z === undefined || s === undefined || z === 0 || s === 0 || z > 1e6 || s > 1e6) { toast("Bitte einen Preis eingeben, z. B. 5 oder 4,50"); break; }
+      S.preis = { z, s }; save(); Cloud.call("preis", S.preis); UI.kPreis = false; kasseAuto(); render();
+      toast(z == null && s == null ? "Normalpreis entfernt" : "Normalpreis gemerkt ✓"); break;
+    }
+
     // Datensicherung
     case "share": shareBackup(); break;
     case "download": download(backupFile()); markBackup(); toast("Backup in „Downloads“ gespeichert ✓"); render(); break;
@@ -2592,7 +2878,7 @@ function handleShortcut() {
 // Für sync.js
 window.HB = {
   get S() { return S; }, set S(v) { S = v; },
-  save, render: refresh, toast, welcome, blank, esc, todayKey, cleanColor, cleanGroup, cleanStamm, cleanLots, cleanEggs, cleanBrutEggs,
+  save, render: refresh, toast, welcome, blank, esc, todayKey, cleanColor, cleanGroup, cleanStamm, cleanLots, cleanEggs, cleanBrutEggs, cleanKasse, cleanPreis,
 };
 // Lädt sync.js nicht (z. B. ohne Internet direkt nach einem Update), läuft die App wie früher nur lokal.
 function noCloud() {

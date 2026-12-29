@@ -26,6 +26,7 @@ Auf Windows und Mac wird in einem Klon dieses Repos gearbeitet:
   Eier pro Henne und Jahr), eigener Bereich „Brut“ (nummerierte Bruteier mit Gewicht, Brutdauer je Tierart,
   Schieren und Schlupf je Ei, Quoten je Stamm, Eigröße und Lagerdauer, Zuchtstämme).
 - Hennenanzahl je Stall mit Verlauf (auch rückwirkend, Zeitraum von–bis), Summe = Legeleistung; Ställe/Gruppen mit Hennen (Name und/oder Nummer).
+- Kasse (optional, pro Handy einschaltbar): Einnahmen/Ausgaben, Normalpreis für Eier, Futter in Säcken und kg, Jahresbilanz.
 - Hell/Dunkel-Darstellung (pro Handy).
 - Backup/Wiederherstellung als JSON, Export als CSV für Excel.
 - Schnelleintrag über App-Shortcuts (langes Drücken aufs Symbol → `?add=<farbe>`).
@@ -82,6 +83,13 @@ CLAUDE.md              ← diese Datei
   `setEggs()`/`syncLots()`. Nummern: `nextNr()` = höchste offene + 1 (Sammlung + laufende Bruten), `openNrs()` prüft doppelte.
   Schritte: `STEPS`/`stepEggs()`/`stepDone()`. Auswertung: `eggClasses()` mit `sizeClass()` (Grenzen `eggLimits()`, nur dieses
   Handy in `huehnerbuch.ansicht`) und `ageClass()` (Tage vom Legen bis Brutbeginn), nur abgeschlossene Bruten.
+  **Kasse (seit v9):** `kasse: { <id>: { d, t, k, n, kg, p, c } }` mit t = `e` Einnahme / `a` Ausgabe, k = Kategorie-id aus `KATS`
+  (ids nicht ändern), n = Anzahl (Futter: Säcke), kg = kg je Sack (ohne Säcke: gesamt, `kgTotal()`), p = Betrag in **Cent**,
+  c = Kommentar. `preis: { z, s }` = Normalpreis für 10 bzw. 6 Eier in Cent (`eggPrice()`). Firestore: `broods/kasse-<jahr>
+  { kasse: true, jahr, e }`, je Eintrag per merge mit allen Feldern (auch null), und `broods/kasse-preis { kasse: true, preis }`;
+  ältere Versionen überspringen beides. Achtung: Stellt ein Handy mit v8 ein Backup wieder her, löscht es die Kasse im Konto.
+  Ein/Aus steht nur je Handy in `huehnerbuch.ansicht` (`kasseOn()`), ausgeschaltet bleiben die Daten erhalten. Formular = `UI.kf`
+  (merkt Getipptes, übersteht Neuzeichnen), Bilanz = `renderBilanz()` unter Statistik → Kasse (`UI.statTab`).
   Ohne eigene Stämme zeigt die App `PREP_STAMMS` (feste ids `stamm1`–`stamm3`); `ensureStamms()` speichert sie beim ersten Benutzen.
   `normalize()` läuft in `load()` ganz am Anfang des Skripts: Hilfen dafür als `function`, nicht als `const` – sonst
   wirft es, und `load()` startet mit leeren Daten.
@@ -127,7 +135,7 @@ CLAUDE.md              ← diese Datei
   `MARKER`, an dem `sw.js` erkennt, dass eine Seite wirklich das Hühnerbuch ist. Wird er umbenannt,
   findet die App Papas Daten nicht mehr und der Service Worker übernimmt keine Updates.
   Bei einer Änderung des Datenformats: neuen Schlüssel einführen **und** Migration vom alten schreiben.
-- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v8`), wenn sich Dateien oder die
+- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v9`), wenn sich Dateien oder die
   `ASSETS`-Liste ändern. Neue Dateien auch in `ASSETS` eintragen.
 - **`firestore.rules` wird nicht automatisch veröffentlicht.** Nach einer Änderung den Inhalt in der
   Firebase-Konsole unter *Firestore Database → Regeln* einfügen und „Veröffentlichen“ klicken.
