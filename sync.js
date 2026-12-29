@@ -10,7 +10,7 @@
 //   stalls/{stallId}                   { name, hens, colors[], groups[], stamms[], owner, members[], memberInfo{uid:{email,joined}}, created }
 //                                        colors: Eierfarben [{ id, name, hex, note, off? }]
 //                                        groups: Ställe/Gruppen [{ id, name, hens: [{ id, name, nr }] }]
-//                                        stamms: Zuchtstämme [{ id, name, hahn, hens: [hennen-id], note }]
+//                                        stamms: Zuchtstämme [{ id, name, hahn, hens: [hennen-id], note, z, f }] (z/f = Kennzeichen: Ziffer, Farbe)
 //   stalls/{stallId}/days/{YYYY-MM-DD} { e: { <farbId>: anzahl }, n: "Notiz" }
 //   stalls/{stallId}/broods/{id}       { name, eggs, start, end, chicks, clear, dead, art, days, stamm, stall }
 //                                        lots: Posten je Stamm [{ s, n, e, g, f, a, c, ei? }] (siehe index.html), eggs/clear/dead/chicks

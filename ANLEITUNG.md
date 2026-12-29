@@ -127,9 +127,11 @@ Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweili
   Brut ein eigener Reiter** (*Berta · Tag 10 · Brutkasten · Tag 0 · … · + Brut*); ist der Tag gelb, steht heute
   etwas an. Darunter eine Zeile mit *Sammeln · Frühere · Auswertung · Stämme*.
   - **Sammeln:** Jedes Brutei bekommt eine **laufende Nummer**. Beim Stamm auf *+ Eier eintragen* tippen: Die App
-    schlägt die nächste freie Nummer vor, dazu Gewicht und Legetag. **Aufs Ei muss nur die Nummer.** Nach
-    *Hinzufügen* kommt gleich das nächste Ei. Die Nummern laufen über alle Stämme; liegt kein Ei mehr in der
-    Sammlung oder einer laufenden Brut, geht es wieder bei 1 los. Doppelte Nummern (z. B. zwei Handys ohne
+    schlägt die nächste freie Nummer vor, dazu Gewicht und Legetag. Nach *Hinzufügen* kommt gleich das nächste Ei.
+    Jeder Stamm hat ein **farbiges Kennzeichen mit Ziffer** (z. B. blaue 1, rote 2) und **zählt seine Eier selbst**:
+    Aufs Ei kommen Kennzeichen und Nummer, ein kleines Ei im Formular zeigt, wie. Ziffer und Farbe ändert man unter
+    *Stämme → ändern*. Wer lieber mit 101, 201, 301 arbeitet, gibt nur beim ersten Ei die Nummer selbst ein, danach zählt
+    der Stamm von dort weiter. Liegt kein Ei des Stamms mehr in der Sammlung oder einer laufenden Brut, geht es bei 1 los. Doppelte Nummern (z. B. zwei Handys ohne
     Internet) meldet die App. Je Stamm **bis zu 21 Tage** ab dem ältesten Ei; sehr große Eier sind gelb.
     Ein Tipp auf ein Ei ändert oder entfernt es. Eier von vor diesem Update bekommen ihre Nummern über
     *Jetzt nummerieren*. Die Bruteier zählen **nicht** zusätzlich in der Statistik.
@@ -140,7 +142,7 @@ Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweili
     Während der Brut gibt es drei Schritte: **1. Schieren**, **2. Schieren**, **Schlupf** (Huhn: Tag 7, 18, 21).
     Angetippt werden immer nur die Nummern, die **raus** sind (unbefruchtet, abgestorben, nicht geschlüpft).
     *Fertig* trägt alle übrigen als gut ein. Antippen korrigiert einzelne Eier auch später. Darunter stehen die
-    Quoten je Stamm. *Eierliste anzeigen* zeigt jedes Ei mit Stamm, Legetag, Gewicht und Ergebnis; ein Tipp
+    Quoten je Stamm. *Eierliste anzeigen* zeigt, nach Stämmen sortiert, jedes Ei mit Kennzeichen, Legetag, Gewicht und Ergebnis; ein Tipp
     darauf ändert die Angaben.
     Solange eine Brut läuft, steht oben beim Eintragen ein Hinweis (an wichtigen Tagen gelb), ein Tipp darauf
     öffnet genau diese Brut. Mit *Brut beenden* wandert sie zu *Frühere*, mit *Brut wieder öffnen* läuft sie weiter.

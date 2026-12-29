@@ -80,7 +80,8 @@ CLAUDE.md              ← diese Datei
   Firestore: eigenes Dokument `broods/eier-<brut-id> { einzeln: true, brut, e }`, je Ei nur geänderte Felder per merge
   (gleichzeitiges Schieren; ältere Versionen überspringen es und können es nicht überschreiben). Hat eine Brut Eier, berechnet
   `lotsOf()` die Posten daraus (`x: true`); `lots` in der Brut ist dann nur eine Kopie für ältere Versionen. Ändern nur über
-  `setEggs()`/`syncLots()`. Nummern: `nextNr()` = höchste offene + 1 (Sammlung + laufende Bruten), `openNrs()` prüft doppelte.
+  `setEggs()`/`syncLots()`. Nummern zählen **je Stamm** (seit v10, vorher über alle): `nextNr(sid)` = höchste
+  offene des Stamms + 1 (Sammlung + laufende Bruten), `openNrs(sid)` prüft doppelte. Dieselbe Nummer in zwei Stämmen ist erlaubt.
   Schritte: `STEPS`/`stepEggs()`/`stepDone()`. Auswertung: `eggClasses()` mit `sizeClass()` (Grenzen `eggLimits()`, nur dieses
   Handy in `huehnerbuch.ansicht`) und `ageClass()` (Tage vom Legen bis Brutbeginn), nur abgeschlossene Bruten.
   **Kasse (seit v9):** `kasse: { <id>: { d, t, k, n, kg, p, c } }` mit t = `e` Einnahme / `a` Ausgabe, k = Kategorie-id aus `KATS`
@@ -94,7 +95,8 @@ CLAUDE.md              ← diese Datei
   `normalize()` läuft in `load()` ganz am Anfang des Skripts: Hilfen dafür als `function`, nicht als `const` – sonst
   wirft es, und `load()` startet mit leeren Daten.
   `stamm` = id aus `stamms`. Ein altes Feld `stall` (v6-Zwischenstand) wird ignoriert, bleibt aber erhalten.
-  `stamms: [{ id, name, hahn, hens: [hennen-id], note }]` (Zuchtstämme) wird wie `groups` als Feld im Stall-Dokument
+  `stamms: [{ id, name, hahn, hens: [hennen-id], note, z, f }]` (Zuchtstämme; seit v10 z/f = Kennzeichen auf dem Ei: Ziffer 1–99 und
+  Farbindex in `MARK_COLORS`, null = automatisch; immer über `stammMarks()` lesen, `saveStamms()` hält sie fest. v9 verwirft z/f beim Speichern) wird wie `groups` als Feld im Stall-Dokument
   abgeglichen. Schiertage: `round(Dauer/3)` und `Dauer−3` (Huhn: 7 und 18). Ohne angelegten Stall wird ein virtueller „Stall 1“ gezeigt, der erst beim ersten
   Eintrag wirklich angelegt wird (`ensureGroup()`), damit zwei Handys nicht gleichzeitig Ställe anlegen.
   **Hennenzahl je Stall (seit v7):** `groups[].counts` ist der Verlauf eines Stalls (wie `hens`; 0 erlaubt).
@@ -135,7 +137,7 @@ CLAUDE.md              ← diese Datei
   `MARKER`, an dem `sw.js` erkennt, dass eine Seite wirklich das Hühnerbuch ist. Wird er umbenannt,
   findet die App Papas Daten nicht mehr und der Service Worker übernimmt keine Updates.
   Bei einer Änderung des Datenformats: neuen Schlüssel einführen **und** Migration vom alten schreiben.
-- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v9`), wenn sich Dateien oder die
+- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v10`), wenn sich Dateien oder die
   `ASSETS`-Liste ändern. Neue Dateien auch in `ASSETS` eintragen.
 - **`firestore.rules` wird nicht automatisch veröffentlicht.** Nach einer Änderung den Inhalt in der
   Firebase-Konsole unter *Firestore Database → Regeln* einfügen und „Veröffentlichen“ klicken.
