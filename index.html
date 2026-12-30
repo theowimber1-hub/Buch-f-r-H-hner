@@ -298,7 +298,7 @@ applyTheme();
     border-top: 1px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom);
   }
-  nav.tabs .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); height: var(--nav-h); }
+  nav.tabs .in { max-width: 520px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: var(--nav-h); }
   nav.tabs button {
     border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 3px; font-size: 12px; color: var(--muted); cursor: pointer;
@@ -313,6 +313,7 @@ applyTheme();
   .brood .title { display: flex; align-items: baseline; gap: 8px; }
   .brood .title b { font-family: var(--serif); font-size: 18px; }
   .brood .title .hint { flex: 1; white-space: nowrap; }
+  .brood .title .hint.two { white-space: normal; }
   .brood .title .linkbtn { flex: none; }
   .progress { position: relative; height: 12px; border-radius: 6px; background: var(--track); margin: 10px 0 4px; overflow: hidden; }
   .progress > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--moss); border-radius: 6px; }
@@ -339,6 +340,8 @@ applyTheme();
   .bstat { padding: 8px 0; border-top: 1px dashed var(--line); font-size: 14px; }
   .bstat .top { display: flex; gap: 8px; }
   .bstat .top span:first-child { flex: 1; }
+  .swrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 6px; }
+  .swrow .seg { flex: none; width: 150px; }
   .subhead { font-weight: 700; font-size: 14px; margin: 16px 0 4px; }
   .hbar.stack span.sc, .bleg i.sc { background: var(--bar); }
   .hbar.stack span.sd, .bleg i.sd { background: var(--st-dead); }
@@ -373,23 +376,21 @@ applyTheme();
   .egg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .egg2 input, .egg2 select { padding: 10px 8px; min-width: 0; width: 100%; min-height: 46px; }
   input.nrin { font-family: var(--serif); font-weight: 700; font-size: 22px; }
-  /* Kennzeichen der Stämme: farbiger Kreis mit Ziffer */
+  /* Kennzeichen der Stämme: farbiger Kreis mit Buchstabe */
   .mark { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; color: #fff; font: 700 13px/1 var(--sans); vertical-align: 1px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.55); font-variant-numeric: tabular-nums; }
   .title .mark, .pickrow .nm .mark, .lothead .mark { min-width: 24px; height: 24px; border-radius: 12px; font-size: 15px; vertical-align: 0; }
-  .eggday .chip, .eggpick { border-width: 2px; }
+  .eggday .chip, .pickrow .eggpick { border-width: 2px; padding: 6px 8px; }
   .title .mark { align-self: center; }
   .markegg { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex: none; width: 62px; height: 78px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #F3E3C8; border: 1px solid var(--egg-stroke); color: #2F2A20; }
-  .markegg b { font: 700 18px/1 var(--serif); font-variant-numeric: tabular-nums; }
+  .markegg b { font: 700 21px/1 var(--serif); font-variant-numeric: tabular-nums; }
   .egghow { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
   .markrow { display: flex; gap: 12px; align-items: center; margin-top: 4px; }
-  .markrow input { width: 76px; min-height: 46px; }
+  .markrow select { width: 84px; min-height: 46px; }
   .markrow .swatches { margin: 8px 0 0; }
   .gridhead { grid-column: 1 / -1; font-weight: 600; font-size: 14px; display: flex; gap: 6px; align-items: center; margin-top: 6px; }
   .gridhead:first-child { margin-top: 0; }
   .eggtab .gridhead { margin-top: 14px; padding-bottom: 6px; }
   .eggtab .er.head + .gridhead { margin-top: 4px; }
-  .eggt { position: relative; }
-  .eggt .mark { min-width: 17px; height: 17px; padding: 0 4px; font-size: 11px; position: absolute; top: -5px; left: -4px; }
   .chip.big { background: var(--warn-bg); border-color: var(--warn-line); }
   .pickrow { padding: 8px 0; border-top: 1px dashed var(--line); }
   .pickrow .nm { margin-bottom: 6px; }
@@ -397,11 +398,12 @@ applyTheme();
   .pickrow .chip:not(.on) { opacity: .6; border-style: dashed; }
   .steps { margin: 12px 0; padding-top: 10px; border-top: 1px dashed var(--line); }
   .steps .chip:disabled { opacity: .45; cursor: default; }
-  .egggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 9px 8px; }
-  .eggt { border: 1px solid var(--line); background: var(--field); border-radius: 12px; padding: 7px 2px; cursor: pointer; color: inherit; font: inherit; line-height: 1.15; touch-action: manipulation; }
+  .egggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
+  .eggt { border: 2px solid var(--line); background: var(--field); border-radius: 12px; padding: 7px 2px; cursor: pointer; color: inherit; font: inherit; line-height: 1.15; touch-action: manipulation; }
   .eggt b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
   .eggt small { color: var(--muted); font-size: 11px; }
   .eggt.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .eggt.big { background: var(--warn-bg); } /* sehr großes Ei, wie .chip.big */
   .eggt.out { background: var(--st-dead); border-color: var(--st-dead); color: #fff; }
   .eggt.out b { text-decoration: line-through; }
   .eggt.out small { color: #fff; }
@@ -725,7 +727,7 @@ function cleanStamm(x) {
     id: String(x.id).slice(0, 40), name: str(x.name, 40) || "Zuchtstamm", hahn: str(x.hahn, 40),
     hens: (Array.isArray(x.hens) ? x.hens : []).filter(h => typeof h === "string").map(h => h.slice(0, 40)).slice(0, 300),
     note: str(x.note, 500),
-    z: intIn(x.z, 1, 99), f: intIn(x.f, 0, 7), // Kennzeichen auf dem Ei: Ziffer und Farbe (Index in MARK_COLORS), siehe stammMarks()
+    z: intIn(x.z, 1, 99), f: intIn(x.f, 0, 7), // Kennzeichen auf dem Ei: Buchstabe (1 = A) und Farbe (Index in MARK_COLORS), siehe stammMarks()
   };
 }
 function blank() {
@@ -946,6 +948,7 @@ function cleanKasse(m) {
 }
 // Normalpreis für verkaufte Eier in Cent: z = 10 Eier, s = 6 Eier (null = nicht hinterlegt)
 function cleanPreis(x) { x = x || {}; return { z: intIn(x.z, 1, 1e6), s: intIn(x.s, 1, 1e6) }; }
+const brutOn = () => Pref.get("brut") !== false; // Bereich „Brut“, je Handy, Standard ein
 const kasseOn = () => Pref.get("kasse") === true; // je Handy, in den Einstellungen
 const kasseList = f => Object.entries(S.kasse).map(([id, x]) => ({ id, ...x })).filter(f).sort((a, b) => a.d !== b.d ? (a.d < b.d ? 1 : -1) : a.id < b.id ? 1 : -1);
 const katOf = (t, k) => KATS[t].find(x => x.id === k) || KATS[t][0];
@@ -978,25 +981,28 @@ function kasseLabel(x) {
 }
 // Vorbereitete Stämme, solange noch keiner angelegt ist. Feste ids, damit zwei Handys dieselben anlegen;
 // gespeichert werden sie erst beim ersten Benutzen (ensureStamms).
-const PREP_STAMMS = [1, 2, 3].map(i => ({ id: "stamm" + i, name: "Stamm " + i, hahn: "", hens: [], note: "" }));
+const PREP_STAMMS = [1, 2, 3].map(i => ({ id: "stamm" + i, name: "Stamm " + "ABC"[i - 1], hahn: "", hens: [], note: "" }));
 const stammList = () => S.stamms.length ? S.stamms : PREP_STAMMS;
-// Kennzeichen je Stamm (seit v10): Ziffer + Farbe, steht mit der Nummer auf dem Ei. Ohne gespeicherte Ziffer: „Stamm 3“ → 3,
-// sonst die kleinste freie. lockMarks() hält sie fest, damit sie sich beim Löschen eines Stamms nicht verschieben.
+// Kennzeichen je Stamm: Buchstabe + Farbe. Mit der Nummer steht es auf dem Ei: A12. Gespeichert als Zahl z (1 = A; v10 zeigte
+// die Zahl selbst). Ohne gespeichertes z: „Stamm 3“ oder „Stamm C“ → C, sonst der erste freie Buchstabe. lockMarks() hält sie fest, damit sie sich beim Löschen eines Stamms nicht verschieben.
 const MARK_COLORS = [["#2B6CA3", "Blau"], ["#B8392B", "Rot"], ["#946200", "Ocker"], ["#75489A", "Lila"], ["#1C7A72", "Türkis"], ["#B13F78", "Pink"], ["#7A4B2A", "Braun"], ["#59616B", "Grau"]];
+const markLetter = z => (z > 26 ? String.fromCharCode(64 + Math.floor((z - 1) / 26)) : "") + String.fromCharCode(65 + (z - 1) % 26);
 const freeMark = used => { let i = 1; while (used.has(i)) i++; return i; };
+const nameMark = name => { const m = /^Stamm (?:(\d{1,2})|([A-Z]))$/.exec(name); return !m ? 0 : m[1] ? +m[1] : m[2].charCodeAt(0) - 64; };
 function stammMarks() {
   const l = stammList(), m = new Map(), used = new Set(), take = (x, z) => { m.set(x.id, { z, f: x.f == null ? (z - 1) % MARK_COLORS.length : x.f }); used.add(z); };
   l.forEach(x => { if (x.z && !used.has(x.z)) take(x, x.z); });
-  l.forEach(x => { const n = m.has(x.id) ? 0 : +(/^Stamm (\d{1,2})$/.exec(x.name) || [])[1]; if (n && !used.has(n)) take(x, n); });
+  l.forEach(x => { const n = m.has(x.id) ? 0 : nameMark(x.name); if (n && !used.has(n)) take(x, n); });
   l.forEach(x => { if (!m.has(x.id)) take(x, freeMark(used)); });
   return m;
 }
 function lockMarks() { const m = stammMarks(); S.stamms.forEach(x => Object.assign(x, m.get(x.id))); }
-const markBadge = k => k ? `<span class="mark" style="background:${MARK_COLORS[k.f][0]}">${k.z}</span>` : "";
+const markBadge = k => k ? `<span class="mark" style="background:${MARK_COLORS[k.f][0]}">${markLetter(k.z)}</span>` : "";
 const markOf = sid => markBadge(sid && stammMarks().get(sid));
 const markHex = sid => MARK_COLORS[stammMarks().get(sid).f][0]; // nur für vorhandene Stämme
-const markEgg = (k, nr) => `${markBadge(k)}<b>${nr || ""}</b>`;
-const eggName = (nr, sid) => { const st = sid && stammById(sid); return `${nr || "ohne Nummer"}${st ? ` (${st.name})` : ""}`; };
+const markEgg = (k, nr) => `<b style="color:${MARK_COLORS[k.f][0]}">${markLetter(k.z)}${nr}</b>`;
+// So heißt ein Ei überall in der App und auf der Schale: Buchstabe des Stamms + Nummer
+const eggName = (nr, sid) => { const k = nr && sid && stammMarks().get(sid); return nr ? (k ? markLetter(k.z) : "") + nr : "ohne Nummer"; };
 function ensureStamms() { if (!S.stamms.length) { S.stamms = PREP_STAMMS.map(x => ({ ...x, hens: [] })); saveStamms(); } }
 
 const collected = sid => S.sammel[sid] || {};
@@ -1093,6 +1099,8 @@ function openNrs(sid, exceptId) {
   activeBroods().forEach(b => eggList(b).forEach(x => { if ((x.s || "") === (sid || "")) add(x, `Brut ${b.name || "Glucke"}`); }));
   return m;
 }
+// Nummern wie 101, 102 … (vor v11 oft zur Unterscheidung der Stämme benutzt): so viel kann überall abgezogen werden, 0 = nichts
+const nrBase = sid => { const l = [...openNrs(sid).keys()]; return l.length ? Math.floor((Math.min(...l) - 1) / 100) * 100 : 0; };
 const nextNr = sid => Math.max(0, ...openNrs(sid).keys()) + 1;
 // Einträge in einzelne Eier mit Nummer auflösen (Nummer behalten, sonst ab nr weiterzählen)
 function expandEggs(list, nr) {
@@ -1227,10 +1235,11 @@ function renderHeader() {
   const h = currentHens();
   document.getElementById("stallSub").textContent = `Sundheimer · ${h} ${h === 1 ? "Henne" : "Hennen"}`;
   const navTab = UI.tab === "farben" ? "tag" : UI.tab;
-  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === navTab));
+  document.querySelectorAll("nav.tabs button").forEach(b => { b.classList.toggle("on", b.dataset.tab === navTab); if (b.dataset.tab === "brut") b.style.display = brutOn() ? "" : "none"; });
 }
 function render() {
   pendingRender = false;
+  if (UI.tab === "brut" && !brutOn()) UI.tab = "tag";
   renderHeader();
   ({ tag: renderDay, farben: renderColors, kalender: renderCal, statistik: renderStats, brut: renderBrut, stall: renderStall, einstellungen: renderSettings })[UI.tab]();
 }
@@ -1277,7 +1286,7 @@ function renderDay() {
   // 7 Tage vs. Vorwoche
   const w1 = sumRange(addDays(t, -6), t), w0 = sumRange(addDays(t, -13), addDays(t, -7));
 
-  const broodBanners = activeBroods().map(b => {
+  const broodBanners = !brutOn() ? "" : activeBroods().map(b => {
     const st = broodStatus(b);
     return `<div class="banner brood ${st.now ? "now" : ""}" data-act="gobrut" data-id="${esc(b.id)}">🐣 <span><b>${esc(b.name || "Glucke")}</b> brütet · ${st.txt}</span></div>`;
   }).join("") + stammList().map(x => {
@@ -1780,7 +1789,7 @@ function broodForm(b) { // b = null: neue Brut
       fromCol = true;
       return `<div class="pickrow"><div class="nm">${markOf(r.s)} ${esc(r.name)} <span class="hint">${nEggs(inf.n)}${inf.avg != null ? ` · Ø ${fmtG(inf.avg)}` : ""}</span>
           <button class="linkbtn" data-act="pick-all" data-s="${esc(r.s)}">alle an/aus</button></div>
-        <div class="chips">${inf.l.map(x => `<button class="chip on eggpick" data-act="pick-egg" style="border-color:${markHex(r.s)}" data-s="${esc(r.s)}" data-e="${x.id}" aria-pressed="true">${eggChip(x)}</button>`).join("")}</div></div>`;
+        <div class="chips">${inf.l.map(x => `<button class="chip on eggpick" data-act="pick-egg" style="border-color:${markHex(r.s)}" data-s="${esc(r.s)}" data-e="${x.id}" aria-pressed="true">${eggChip(x, r.s)}</button>`).join("")}</div></div>`;
     }
     if (l && l.x) return `<div class="pickrow"><div class="nm">${markOf(r.s)} ${esc(r.name)} <span class="hint">${l.e} nummerierte ${l.e === 1 ? "Ei" : "Eier"}, ändern in der Eierliste</span></div></div>`;
     const e = l ? l.e : null, g = l ? l.g : null;
@@ -1874,11 +1883,11 @@ function eggForm(sid) {
     <div class="btnrow"><button class="btn small" data-act="eg-close">${x ? "Abbrechen" : "Fertig"}</button>
       <button class="btn small primary" data-act="eg-save" data-s="${esc(sid)}">${x ? "Speichern" : "Hinzufügen"}</button></div>
     ${x ? `<button class="linkbtn" data-act="eg-del" data-s="${esc(sid)}">Aus der Sammlung entfernen</button>` : `<div class="egghow"><span class="markegg" aria-hidden="true">${markEgg(stammMarks().get(sid), `<span id="egPrev">${nr}</span>`)}</span>
-      <div class="hint">So schreibst du es aufs Ei: das Kennzeichen vom Stamm und die Nummer. Sie zählt in jedem Stamm für sich weiter. Das Gewicht kann leer bleiben.</div></div>`}
+      <div class="hint">So schreibst du es aufs Ei: Buchstabe vom Stamm und Nummer. Jeder Stamm zählt für sich, auch über 100 hinaus. Das Gewicht kann leer bleiben.</div></div>`}
   </div>`;
 }
 const fillStamms = () => S.stamms.length > 0 && S.stamms.length < 3 ? `<button class="btn" data-act="st-fill">Auf 3 Stämme auffüllen</button>` : "";
-const eggChip = x => x.nr ? `<b>${x.nr}</b>${x.g != null ? ` ${fmtG(x.g)}` : ""}` : `${x.n} × ${x.g != null ? fmtG(x.g) : "ohne Nummer"}`;
+const eggChip = (x, sid) => x.nr ? `<b>${eggName(x.nr, sid)}</b>${x.g != null ? ` ${fmtG(x.g)}` : ""}` : `${x.n} × ${x.g != null ? fmtG(x.g) : "ohne Nummer"}`;
 const unnumbered = () => stammList().reduce((n, st) => n + eggInfo(collected(st.id)).l.reduce((a, x) => a + (x.nr ? 0 : x.n), 0), 0);
 function brutSammeln() {
   const nu = unnumbered(), dup = stammList().flatMap(st => [...openNrs(st.id)].filter(x => x[1].includes(" und ")).map(([nr, wo]) => [nr, wo, st])), big = stammList().some(st => eggInfo(collected(st.id)).l.some(x => sizeClass(x.g) === 3));
@@ -1893,15 +1902,16 @@ function brutSammeln() {
         <div class="hint ${cs.now ? "due" : ""}">${cs.txt}</div>
         ${inf.avg != null ? `<div class="hint">Gewicht: <b>${gRange(inf)}</b>${inf.gn < inf.n ? ` · ${inf.n - inf.gn} ohne Gewicht` : ""}</div>` : ""}
         <div class="egglist">${shown.map(d => `<div class="eggday"><span class="hint">${fmtShort(d)}</span><div class="chips">${inf.l.filter(x => x.d === d).map(x =>
-          `<button class="chip ${open && UI.eggEdit === x.id ? "on" : sizeClass(x.g) === 3 ? "big" : ""}" data-act="eg-edit" style="border-color:${markHex(st.id)}" data-s="${esc(st.id)}" data-e="${x.id}" aria-label="${x.nr ? `Ei Nummer ${x.nr}` : nEggs(x.n) + " ohne Nummer"} ändern">${eggChip(x)}</button>`).join("")}</div></div>`).join("")}</div>
+          `<button class="chip ${open && UI.eggEdit === x.id ? "on" : sizeClass(x.g) === 3 ? "big" : ""}" data-act="eg-edit" style="border-color:${markHex(st.id)}" data-s="${esc(st.id)}" data-e="${x.id}" aria-label="${x.nr ? `Ei ${eggName(x.nr, st.id)}` : nEggs(x.n) + " ohne Nummer"} ändern">${eggChip(x, st.id)}</button>`).join("")}</div></div>`).join("")}</div>
         ${days.length > 4 ? `<button class="linkbtn" data-act="eg-all" data-s="${esc(st.id)}">${all ? "weniger anzeigen" : `alle ${days.length} Tage anzeigen`}</button>` : ""}` : ""}
+      ${nrBase(st.id) ? `<div class="hint" style="margin-top:6px">Die Nummern beginnen erst bei ${Math.min(...openNrs(st.id).keys())}. <button class="linkbtn" data-act="eg-short" data-s="${esc(st.id)}">Kürzen auf ${eggName(Math.min(...openNrs(st.id).keys()) - nrBase(st.id), st.id)}</button></div>` : ""}
       ${open ? eggForm(st.id) : `<button class="btn small" data-act="eg-open" data-s="${esc(st.id)}">+ Eier eintragen</button>`}
     </div>`;
   }).join("");
   return `<section class="card"><h2 class="sec">Bruteier sammeln</h2>
-    <div class="hint" style="margin-bottom:10px">Jeder Stamm hat ein farbiges Kennzeichen und zählt seine Eier selbst. Je Stamm bis zu ${COLLECT_DAYS} Tage, gezählt ab dem ältesten Ei. Die Eier hier zählen nicht zusätzlich in der Statistik.${big ? ` Gelb: ${sizeNames()[3]}.` : ""}</div>
+    <div class="hint" style="margin-bottom:10px">Jeder Stamm hat einen Buchstaben und zählt seine Eier selbst: A1, A2, A3 … Je Stamm bis zu ${COLLECT_DAYS} Tage, gezählt ab dem ältesten Ei. Die Eier hier zählen nicht zusätzlich in der Statistik.${big ? ` Gelb: ${sizeNames()[3]}.` : ""}</div>
     ${nu ? `<div class="hint due">${nEggs(nu)} ${nu === 1 ? "hat" : "haben"} noch keine Nummer. <button class="linkbtn" data-act="eg-number">Jetzt nummerieren</button></div>` : ""}
-    ${dup.map(([nr, wo, st]) => `<div class="hint due">${markOf(st.id)} Nummer ${nr} gibt es in ${esc(st.name)} doppelt (${esc(wo)}). Tippe ein Ei an und gib ihm eine andere Nummer.</div>`).join("")}
+    ${dup.map(([nr, wo, st]) => `<div class="hint due"><b>${eggName(nr, st.id)}</b> gibt es doppelt (${esc(wo)}). Tippe ein Ei an und gib ihm eine andere Nummer.</div>`).join("")}
     ${cards}
     ${sammelTotal() ? `<button class="btn primary" style="margin-top:16px" data-act="brood-new">Eier einlegen und Brut starten</button>` : ""}
     ${fillStamms()}</section>`;
@@ -1954,7 +1964,7 @@ function stepBlock(b) {
   const mk = stammMarks(), marks = sid => markBadge(sid && mk.get(sid));
   return `<div class="steps"><div class="chips brutnav">${STEPS.map((s, j) => `<button class="chip ${i === j ? "on" : ""}" data-act="step" data-id="${esc(b.id)}" data-i="${j}" aria-pressed="${i === j}" ${j && !stepDone(l, j - 1) ? "disabled" : ""}>${s.n}${stepDone(l, j) ? " ✓" : ""}</button>`).join("")}</div>
     ${xs.length ? `<div class="hint" style="margin:8px 0">Tippe alle Eier an, die <b>${st.ask}</b> sind${done ? "" : ` (${i === 2 ? "Schlupf" : "Schieren"} um den ${fmtShort(addDays(b.start, day.d))})`}.</div>
-      <div class="egggrid">${xs.map((x, j) => `${many && (!j || (xs[j - 1].s || "") !== (x.s || "")) ? `<div class="gridhead">${marks(x.s)} ${esc(names.get(x.s || "") || "ohne Stamm")}</div>` : ""}<button class="eggt ${x[st.f] === 0 ? "out" : done ? "ok" : ""}" data-act="egg-tap" data-id="${esc(b.id)}" data-e="${x.id}" data-i="${i}" aria-pressed="${x[st.f] === 0}" aria-label="Ei ${esc(eggName(x.nr, x.s))}${x[st.f] === 0 ? ", " + st.no : ""}">${marks(x.s)}<b>${x.nr || "?"}</b><small>${x.g != null ? fmtG(x.g) : "&nbsp;"}</small></button>`).join("")}</div>
+      <div class="egggrid">${xs.map((x, j) => `${many && (!j || (xs[j - 1].s || "") !== (x.s || "")) ? `<div class="gridhead">${marks(x.s)} ${esc(names.get(x.s || "") || "ohne Stamm")}</div>` : ""}<button class="eggt ${x[st.f] === 0 ? "out" : (done ? "ok" : "") + (sizeClass(x.g) === 3 ? " big" : "")}" data-act="egg-tap" data-id="${esc(b.id)}" data-e="${x.id}" data-i="${i}"${mk.has(x.s) && x[st.f] !== 0 ? ` style="border-color:${markHex(x.s)}"` : ""} aria-pressed="${x[st.f] === 0}" aria-label="Ei ${eggName(x.nr, x.s)}${x[st.f] === 0 ? ", " + st.no : ""}"><b>${x.nr ? eggName(x.nr, x.s) : "?"}</b><small>${x.g != null ? fmtG(x.g) : "&nbsp;"}</small></button>`).join("")}</div>${xs.some(x => sizeClass(x.g) === 3) ? `<div class="hint" style="margin-top:8px">Gelb: ${sizeNames()[3]}.</div>` : ""}
       ${done ? `<div class="hint" style="margin-top:8px">✓ Eingetragen: <b>${xs.length - out} ${st.yes}</b>, ${out} ${st.no}. Antippen ändert ein Ei. <button class="linkbtn" data-act="step-reset" data-id="${esc(b.id)}" data-i="${i}">Schritt neu beginnen</button></div>`
         : `<button class="btn small primary" data-act="step-done" data-id="${esc(b.id)}" data-i="${i}">Fertig: ${xs.length - out} ${st.yes}, ${out} ${st.no}</button>`}`
       : `<div class="hint" style="margin-top:8px">Keine Eier mehr übrig.</div>`}</div>`;
@@ -1974,7 +1984,7 @@ function eggTable(b) {
         </div>
         <div class="btnrow"><button class="btn small" data-act="be-close">Abbrechen</button><button class="btn small primary" data-act="be-save" data-id="${esc(b.id)}" data-e="${x.id}">Speichern</button></div>
         <button class="linkbtn" data-act="be-del" data-id="${esc(b.id)}" data-e="${x.id}">Ei aus der Brut löschen</button></div>`
-      : `<button class="er" data-act="be-edit" data-e="${x.id}"><span>${marks(x.s)} <b>${x.nr || "?"}</b></span><span>${x.d ? parseKey(x.d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }) : "–"}</span><span>${x.g != null ? fmtG(x.g) : "–"}</span><span>${eggResult(x)}</span></button>`)).join("")}</div>` : ""}`;
+      : `<button class="er" data-act="be-edit" data-e="${x.id}"><span><b>${x.nr ? eggName(x.nr, x.s) : "?"}</b></span><span>${x.d ? parseKey(x.d).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }) : "–"}</span><span>${x.g != null ? fmtG(x.g) : "–"}</span><span>${eggResult(x)}</span></button>`)).join("")}</div>` : ""}`;
 }
 // Quoten nach Eigröße und Lagerdauer. ps = [{ b, x, l }] aus doneEggs()
 function eggClasses(ps) {
@@ -1993,7 +2003,7 @@ function broodCard(b) {
     return `<li class="${cls}"><span class="ck">${day > m.d ? "✓" : day === m.d ? "●" : "○"}</span><span>${fmtShort(addDays(b.start, m.d))} · Tag ${m.d}: ${m.t}</span></li>`;
   }).join("");
   return `<div class="brood" id="brood-${esc(b.id)}">
-    <div class="title"><b>${esc(b.name || "Glucke")}</b><span class="hint">${b.eggs ? nEggs(b.eggs) + " · " : ""}seit ${fmtShort(b.start)}</span>
+    <div class="title"><b>${esc(b.name || "Glucke")}</b><span class="hint two">${b.eggs ? nEggs(b.eggs) + " · " : ""}seit ${fmtShort(b.start)}</span>
       <button class="linkbtn" data-act="brood-edit" data-id="${esc(b.id)}">ändern</button></div>
     ${b.art && b.art !== "huhn" ? `<div class="hint">${artName(b)}</div>` : ""}
     <div class="progress"><span style="width:${pc}%"></span>${miles.slice(0, 2).map(m => `<i style="left:${m.d / D * 100}%"></i>`).join("")}</div>
@@ -2073,9 +2083,9 @@ function brutAuswertung() {
     <div class="hint" style="margin-top:10px">Die Zahl rechts über dem Balken ist der Schlupf von allen Eiern. Ein Strich bedeutet: beim Schieren nichts eingetragen.</div>
   </section>`;
 }
-// Kennzeichen im Stamm-Formular: gewählte Ziffer (null = ungültig) und Farbe
+// Kennzeichen im Stamm-Formular: gewählter Buchstabe (als Zahl) und Farbe
 const stammPick = () => ({ z: intIn(+document.getElementById("stZ").value, 1, 99), f: +view.querySelector('[data-act="st-color"].on').dataset.f });
-function stammPreview() { const k = stammPick(); document.getElementById("stPrev").innerHTML = markEgg({ z: k.z || "?", f: k.f }, 1); }
+function stammPreview() { const k = stammPick(); document.getElementById("stPrev").innerHTML = markEgg(k, 1); }
 function stammForm(st) { // st = null: neuer Zuchtstamm
   const sel = new Set(st ? st.hens : []), mk = stammMarks(), z = freeMark(new Set([...mk.values()].map(x => x.z)));
   const k = st ? mk.get(st.id) : { z, f: (z - 1) % MARK_COLORS.length };
@@ -2089,7 +2099,7 @@ function stammForm(st) { // st = null: neuer Zuchtstamm
     </div>
     <label class="f" for="stZ" style="margin-top:10px">Kennzeichen auf den Eiern</label>
     <div class="markrow"><span class="markegg" id="stPrev" aria-hidden="true">${markEgg(k, 1)}</span>
-      <div><input type="number" id="stZ" min="1" max="99" inputmode="numeric" value="${k.z}" aria-label="Ziffer des Stamms">
+      <div><select id="stZ" aria-label="Buchstabe des Stamms">${Array.from({ length: Math.max(26, k.z) }, (_, i) => `<option value="${i + 1}" ${i + 1 === k.z ? "selected" : ""}>${markLetter(i + 1)}</option>`).join("")}</select>
         <div class="swatches">${MARK_COLORS.map(([hex, n], i) => `<button class="sw ${i === k.f ? "on" : ""}" data-act="st-color" data-f="${i}" style="background:${hex}" aria-label="${n}" aria-pressed="${i === k.f}"></button>`).join("")}</div></div></div>
     <label class="f" style="margin-top:10px">Hennen im Stamm <span class="hint">(antippen zum Auswählen)</span></label>
     ${chips || `<div class="hint">Noch keine Hennen eingetragen – das geht im Bereich „Stall“. Du kannst den Stamm auch ohne Hennen anlegen.</div>`}
@@ -2207,7 +2217,7 @@ function henForm(h, g) {
     </div>
     ${S.groups.length > 1 ? `<label class="f" for="heGroup" style="margin-top:8px">Stall</label>
       <select id="heGroup">${S.groups.map(x => `<option value="${esc(x.id)}" ${x.id === g.id ? "selected" : ""}>${esc(x.name || "Stall")}</option>`).join("")}</select>` : ""}
-    ${stammsOfHen(h.id).length ? `<div class="hint" style="margin-top:8px">Im Zuchtstamm: ${stammsOfHen(h.id).map(x => esc(x.name)).join(", ")} – ändern unter Brut → Stämme.</div>` : ""}
+    ${brutOn() && stammsOfHen(h.id).length ? `<div class="hint" style="margin-top:8px">Im Zuchtstamm: ${stammsOfHen(h.id).map(x => esc(x.name)).join(", ")} – ändern unter Brut → Stämme.</div>` : ""}
     <div class="btnrow"><button class="btn small" data-act="h-cancel">Abbrechen</button><button class="btn small primary" data-act="h-save" data-id="${esc(h.id)}">Speichern</button></div>
     <button class="linkbtn" data-act="h-del" data-id="${esc(h.id)}">Henne entfernen</button>
   </div>`;
@@ -2228,7 +2238,7 @@ function stallTabs(cur) {
 function stallCard(g) {
   const hens = sortHens(g ? g.hens : []);
   const list = hens.map(h => UI.henEdit === h.id ? henForm(h, g) :
-    `<button class="hen" data-act="h-edit" data-id="${esc(h.id)}"><span class="nr">${h.nr ? esc(h.nr) : "–"}</span><span class="hn">${h.name ? esc(h.name) : `<span class="hint">ohne Namen</span>`}${stammsOfHen(h.id).map(x => ` <span class="stag">${esc(x.name)}</span>`).join("")}</span><span class="hint">ändern</span></button>`).join("");
+    `<button class="hen" data-act="h-edit" data-id="${esc(h.id)}"><span class="nr">${h.nr ? esc(h.nr) : "–"}</span><span class="hn">${h.name ? esc(h.name) : `<span class="hint">ohne Namen</span>`}${(brutOn() ? stammsOfHen(h.id) : []).map(x => ` <span class="stag">${esc(x.name)}</span>`).join("")}</span><span class="hint">ändern</span></button>`).join("");
   const bulk = UI.bulk ? `<div class="henedit">
       <div class="hint" style="margin-bottom:6px">Legt Hennen nur mit Nummer an – Namen kannst du später ergänzen.</div>
       <div class="form-grid">
@@ -2311,11 +2321,13 @@ function renderSettings() {
     </section>
 
     <section class="card">
-      <h2 class="sec">Kasse</h2>
-      <div class="hint" style="margin-bottom:8px">Einnahmen und Ausgaben festhalten: verkaufte Eier und Tiere, Futter, Anschaffungen. Steht dann unten beim Eintragen, die Jahresbilanz in der Statistik.</div>
-      <div class="seg" role="group" aria-label="Kasse">${[["0", "Aus"], ["1", "Ein"]].map(([v, l]) =>
-        `<button data-act="kasse-on" data-v="${v}" class="${kasseOn() === (v === "1") ? "on" : ""}" aria-pressed="${kasseOn() === (v === "1")}">${l}</button>`).join("")}</div>
-      <div class="hint" style="margin-top:8px">Ein und Aus gilt nur für dieses Handy, Einträge gehen dabei nicht verloren.${Cloud.user ? " Die Einträge selbst teilen sich alle im Hühnerbuch." : ""}</div>
+      <h2 class="sec">Was brauchst du?</h2>
+      ${[["brut", "Brut", brutOn(), "Eigener Bereich unten in der Leiste: Bruteier sammeln, Schieren, Schlupf, Zuchtstämme. Ausgeschaltet kommen auf diesem Handy auch keine Hinweise zu laufenden Bruten."],
+         ["kasse", "Kasse", kasseOn(), "Verkaufte Eier und Tiere, Futter, Anschaffungen. Steht unten beim Eintragen, die Jahresbilanz in der Statistik."]].map(([id, name, on, txt]) => `
+      <div class="swrow"><b>${name}</b><div class="seg" role="group" aria-label="${name}">${[["0", "Aus"], ["1", "Ein"]].map(([v, l]) =>
+        `<button data-act="${id}-on" data-v="${v}" class="${on === (v === "1") ? "on" : ""}" aria-pressed="${on === (v === "1")}">${l}</button>`).join("")}</div></div>
+      <div class="hint">${txt}</div>`).join("")}
+      <div class="hint" style="margin-top:12px">Gilt nur für dieses Handy. Beim Ausschalten geht nichts verloren.${Cloud.user ? " Die Einträge selbst teilen sich alle im Hühnerbuch." : ""}</div>
     </section>
 
     ${Cloud.card()}
@@ -2729,7 +2741,7 @@ document.addEventListener("click", e => {
       const n0 = nextNr(l.s), list = l.ei ? eggInfo(l.ei).l : [], rest = l.e - list.reduce((n, x) => n + x.n, 0);
       if (rest > 0) list.push({ id: newId(), n: rest, d: null, g: null });
       const xs = expandEggs(list, n0).slice(0, l.e);
-      if (!confirm(`${nEggs(xs.length)} einzeln nummerieren (ab Nummer ${n0})?\n\nDanach kannst du in der Eierliste Gewicht und Legetag je Ei eintragen.`)) break;
+      if (!confirm(`${nEggs(xs.length)} einzeln nummerieren (ab ${eggName(n0, l.s)})?\n\nDanach kannst du in der Eierliste Gewicht und Legetag je Ei eintragen.`)) break;
       b.lots = lots.filter(x => x !== l);
       setEggs(b, Object.fromEntries(xs.map(x => [x.id, { nr: x.nr, s: l.s, d: x.d, g: x.g, f: null, a: null, c: null }]))); UI.eggTab = b.id; render(); break;
     }
@@ -2742,7 +2754,7 @@ document.addEventListener("click", e => {
       if (!nr) { toast("Bitte eine Nummer eingeben"); break; }
       const s = document.getElementById("beS").value;
       const wo = eggList(b).some(x => x.nr === nr && (x.s || "") === s && x.id !== id) ? "in dieser Brut" : b.end ? null : openNrs(s, id).get(nr);
-      if (wo) { toast(`Nummer ${eggName(nr, s)} gibt es schon: ${wo}`); break; }
+      if (wo) { toast(`${eggName(nr, s)} gibt es schon: ${wo}`); break; }
       if (g === undefined) { toast("Bitte ein Gewicht zwischen 5 und 250 g eingeben"); break; }
       if (d && (!DAY_RE.test(d) || d > b.start)) { toast("Der Legetag muss vor dem Brutbeginn liegen"); break; }
       setEggs(b, { [id]: { nr, g, d, s: s || null } }); UI.brutEgg = null; render(); toast("Gespeichert ✓"); break;
@@ -2765,13 +2777,22 @@ document.addEventListener("click", e => {
     // Bruteier sammeln
     case "eg-number": {
       const n = unnumbered(), plan = stammList().map(st => [st, eggInfo(collected(st.id)).l.filter(x => !x.nr), nextNr(st.id)]).filter(p => p[1].length);
-      if (!confirm(`${nEggs(n)} nummerieren?\n\n${plan.map(([st, l, n0]) => `${st.name}: ${n0} bis ${n0 + l.reduce((a, x) => a + x.n, 0) - 1}`).join("\n")}\n\nDie ältesten zuerst. Danach stehen die Nummern in der Liste, zum Abschreiben auf die Eier.`)) break;
+      if (!confirm(`${nEggs(n)} nummerieren?\n\n${plan.map(([st, l, n0]) => `${st.name}: ${eggName(n0, st.id)} bis ${eggName(n0 + l.reduce((a, x) => a + x.n, 0) - 1, st.id)}`).join("\n")}\n\nDie ältesten zuerst. Danach stehen die Nummern in der Liste, zum Abschreiben auf die Eier.`)) break;
       ensureStamms();
       plan.forEach(([st, todo, n0]) => {
         const ch = Object.fromEntries(expandEggs(todo, n0).map(x => [x.id, { d: x.d, n: 1, g: x.g, nr: x.nr }]));
         S.sammel[st.id] = { ...collected(st.id), ...ch }; Cloud.call("sammelSet", st.id, ch);
       });
       save(); UI.eggAdd = UI.eggEdit = null; render(); toast(`${nEggs(n)} nummeriert ✓`); break;
+    }
+    case "eg-short": { // 101, 102 … → A1, A2 …, in der Sammlung und in laufenden Bruten
+      const sid = el.dataset.s, d = nrBase(sid), l = [...openNrs(sid).keys()], lo = Math.min(...l), hi = Math.max(...l); if (!d) break;
+      if (!confirm(`Nummern kürzen?\n\nAus ${lo} bis ${hi} wird ${eggName(lo - d, sid)} bis ${eggName(hi - d, sid)}. Die App zieht bei jedem Ei dieses Stamms ${d} ab, auch in laufenden Bruten.\n\nSchreib die neuen Nummern auch auf die Eier, die schon beschriftet sind.`)) break;
+      const ch = Object.fromEntries(eggInfo(collected(sid)).l.filter(x => x.nr).map(x => [x.id, { d: x.d, n: 1, g: x.g, nr: x.nr - d }]));
+      ensureStamms();
+      if (Object.keys(ch).length) { S.sammel[sid] = { ...collected(sid), ...ch }; Cloud.call("sammelSet", sid, ch); }
+      activeBroods().forEach(b => { const e = Object.fromEntries(eggList(b).filter(x => x.nr && (x.s || "") === sid).map(x => [x.id, { nr: x.nr - d }])); if (Object.keys(e).length) setEggs(b, e); });
+      save(); UI.eggEdit = null; render(); toast(`Jetzt ${eggName(lo - d, sid)} bis ${eggName(hi - d, sid)} ✓`); break;
     }
     case "eg-open": UI.eggAdd = el.dataset.s; UI.eggEdit = null; UI.eggDate = null; render(); document.getElementById("egG").focus(); break;
     case "eg-edit": UI.eggAdd = el.dataset.s; UI.eggEdit = el.dataset.e; render(); document.getElementById("egG").focus(); break;
@@ -2786,7 +2807,7 @@ document.addEventListener("click", e => {
       if (!DAY_RE.test(d) || d > todayKey()) { toast("Bitte ein gültiges Datum wählen"); break; }
       if (g === undefined) { toast("Bitte ein Gewicht zwischen 5 und 250 g eingeben"); document.getElementById("egG").focus(); break; }
       const wo = openNrs(sid, ed).get(nr);
-      if (wo) { toast(`Nummer ${eggName(nr, sid)} gibt es schon: ${wo}`); document.getElementById("egNr").focus(); break; }
+      if (wo) { toast(`${eggName(nr, sid)} gibt es schon: ${wo}`); document.getElementById("egNr").focus(); break; }
       const ch = { [ed || newId()]: { d, n: 1, g, nr } };
       const m = { ...collected(sid), ...ch }, inf = eggInfo(m);
       if (daysBetween(inf.from, inf.to) >= COLLECT_DAYS) { alert(`Zwischen dem ältesten und dem neuesten Ei dürfen höchstens ${COLLECT_DAYS} Tage liegen.\n\nLeg die gesammelten Eier ein oder entferne die ältesten aus der Sammlung.`); break; }
@@ -2794,7 +2815,7 @@ document.addEventListener("click", e => {
       S.sammel[sid] = m; save(); Cloud.call("sammelSet", sid, ch); buzz();
       UI.eggEdit = null; UI.eggDate = d; if (ed) UI.eggAdd = null; render();
       const f = document.getElementById("egG"); if (f) f.focus(); // gleich das nächste Ei wiegen
-      toast(ed ? "Gespeichert ✓" : `Nummer ${eggName(nr, sid)} hinzugefügt ✓`); break;
+      toast(ed ? "Gespeichert ✓" : `${eggName(nr, sid)} hinzugefügt ✓`); break;
     }
     case "eg-del": {
       const sid = el.dataset.s, id = UI.eggEdit, m = { ...collected(sid) }; if (!id || !m[id]) break;
@@ -2806,7 +2827,8 @@ document.addEventListener("click", e => {
     case "st-new": UI.stammEdit = "new"; render(); document.getElementById("stName").focus(); break;
     case "st-open": UI.brut = "staemme"; UI.stammEdit = el.dataset.id; UI.eggAdd = UI.eggEdit = null; render(); view.querySelector("#stName").scrollIntoView({ block: "center" }); break;
     case "st-fill": {
-      for (let i = 1; S.stamms.length < 3; i++) if (!S.stamms.some(x => x.name === "Stamm " + i)) S.stamms.push(cleanStamm({ id: newId(), name: "Stamm " + i }));
+      lockMarks();
+      while (S.stamms.length < 3) { const z = freeMark(new Set(S.stamms.map(x => x.z))); S.stamms.push(cleanStamm({ id: newId(), name: "Stamm " + markLetter(z), z })); lockMarks(); }
       saveStamms(); render(); toast("3 Stämme vorbereitet ✓"); break;
     }
     case "st-edit": UI.stammEdit = el.dataset.id; render(); break;
@@ -2817,9 +2839,9 @@ document.addEventListener("click", e => {
       const name = document.getElementById("stName").value.trim();
       if (!name) { toast("Bitte einen Namen eingeben"); document.getElementById("stName").focus(); break; }
       const k = stammPick(), mk = stammMarks(), twin = k.z && stammList().find(y => y.id !== el.dataset.id && mk.get(y.id).z === k.z), was = mk.get(el.dataset.id);
-      if (!k.z || twin) { toast(twin ? `Das Kennzeichen ${k.z} hat schon ${twin.name}` : "Bitte als Kennzeichen eine Zahl von 1 bis 99 eingeben"); document.getElementById("stZ").focus(); break; }
+      if (!k.z || twin) { toast(twin ? `Den Buchstaben ${markLetter(k.z)} hat schon ${twin.name}` : "Bitte einen Buchstaben wählen"); document.getElementById("stZ").focus(); break; }
       const ne = was && was.z !== k.z ? openNrs(el.dataset.id).size : 0;
-      if (ne && !confirm(`Kennzeichen von ${was.z} auf ${k.z} ändern?\n\nAuf ${ne === 1 ? "einem Ei" : `${ne} Eiern`} in der Sammlung oder in einer Brut kann noch die ${was.z} stehen.`)) break;
+      if (ne && !confirm(`Buchstaben von ${markLetter(was.z)} auf ${markLetter(k.z)} ändern?\n\nAuf ${ne === 1 ? "einem Ei" : `${ne} Eiern`} in der Sammlung oder in einer Brut kann noch das ${markLetter(was.z)} stehen.`)) break;
       const x = cleanStamm({ id: el.dataset.id || newId(), ...k, name, hahn: document.getElementById("stHahn").value.trim(),
         hens: [...view.querySelectorAll('[data-act="st-hen"].on')].map(c => c.dataset.hid), note: document.getElementById("stNote").value.trim() });
       ensureStamms();
@@ -2839,6 +2861,7 @@ document.addEventListener("click", e => {
     }
 
     // Kasse
+    case "brut-on": Pref.set("brut", el.dataset.v === "1"); render(); toast(brutOn() ? "Brut steht jetzt unten in der Leiste ✓" : "Brut ausgeblendet"); break;
     case "kasse-on": Pref.set("kasse", el.dataset.v === "1"); if (!kasseOn()) UI.statTab = "eier"; render(); toast(kasseOn() ? "Kasse steht jetzt unten beim Eintragen ✓" : "Kasse ausgeblendet"); break;
     case "stat-tab": UI.kf = null; UI.statTab = el.dataset.v; render(); break;
     case "k-bilanz": UI.statTab = "kasse"; UI.kAll = false; UI.year = +UI.day.slice(0, 4); go("statistik"); break;

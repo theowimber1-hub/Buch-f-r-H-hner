@@ -121,6 +121,7 @@ Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweili
   zeigt ein Hinweis das an und bietet an, die Zahl zu übernehmen.
 - **⚙️ Einstellungen** (Zahnrad oben rechts): Name des Hühnerbuchs, **Hennen insgesamt** (Summe aller Ställe,
   geändert wird im Stall), **Hell/Dunkel**-Darstellung (gilt pro Handy),
+  unter *Was brauchst du?* die Bereiche **Brut** und **Kasse** ein- und ausschalten (gilt pro Handy, Daten bleiben erhalten),
   **Gemeinsam nutzen** (wer dabei ist, einladen, entfernen, Abmelden), Datensicherung,
   Export als Tabelle für Excel, Hilfe zum Installieren.
 - **Brut** (eigener Bereich unten in der Leiste, vor *Stall*): Oben steht wie beim Stall für **jede laufende
@@ -128,11 +129,12 @@ Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweili
   etwas an. Darunter eine Zeile mit *Sammeln · Frühere · Auswertung · Stämme*.
   - **Sammeln:** Jedes Brutei bekommt eine **laufende Nummer**. Beim Stamm auf *+ Eier eintragen* tippen: Die App
     schlägt die nächste freie Nummer vor, dazu Gewicht und Legetag. Nach *Hinzufügen* kommt gleich das nächste Ei.
-    Jeder Stamm hat ein **farbiges Kennzeichen mit Ziffer** (z. B. blaue 1, rote 2) und **zählt seine Eier selbst**:
-    Aufs Ei kommen Kennzeichen und Nummer, ein kleines Ei im Formular zeigt, wie. Ziffer und Farbe ändert man unter
-    *Stämme → ändern*. Wer lieber mit 101, 201, 301 arbeitet, gibt nur beim ersten Ei die Nummer selbst ein, danach zählt
-    der Stamm von dort weiter. Liegt kein Ei des Stamms mehr in der Sammlung oder einer laufenden Brut, geht es bei 1 los. Doppelte Nummern (z. B. zwei Handys ohne
-    Internet) meldet die App. Je Stamm **bis zu 21 Tage** ab dem ältesten Ei; sehr große Eier sind gelb.
+    Jeder Stamm hat einen **Buchstaben mit Farbe** und **zählt seine Eier selbst**: A1, A2, A3 … für den ersten, B1, B2 …
+    für den zweiten Stamm. Genau so kommt es aufs Ei (ein kleines Ei im Formular zeigt es). Das bleibt auch bei über 100
+    Eiern je Brut eindeutig. Buchstabe und Farbe ändert man unter *Stämme → ändern*. Hat ein Stamm noch Nummern ab 101,
+    201 oder 301, macht *Kürzen auf A1* daraus A1, A2 …; bereits beschriftete Eier dann bitte neu beschriften. Liegt kein Ei des Stamms mehr in der Sammlung oder einer laufenden Brut, geht es bei 1 los. Doppelte Nummern (z. B. zwei Handys ohne
+    Internet) meldet die App. Je Stamm **bis zu 21 Tage** ab dem ältesten Ei; sehr große Eier
+    (über 65 g) sind hier und beim Schieren gelb hinterlegt.
     Ein Tipp auf ein Ei ändert oder entfernt es. Eier von vor diesem Update bekommen ihre Nummern über
     *Jetzt nummerieren*. Die Bruteier zählen **nicht** zusätzlich in der Statistik.
   - **Eine Brut:** *Eier einlegen und Brut starten* (oder *+ Brut*) → Glucke oder Brutkasten, Brutbeginn und
@@ -142,7 +144,7 @@ Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweili
     Während der Brut gibt es drei Schritte: **1. Schieren**, **2. Schieren**, **Schlupf** (Huhn: Tag 7, 18, 21).
     Angetippt werden immer nur die Nummern, die **raus** sind (unbefruchtet, abgestorben, nicht geschlüpft).
     *Fertig* trägt alle übrigen als gut ein. Antippen korrigiert einzelne Eier auch später. Darunter stehen die
-    Quoten je Stamm. *Eierliste anzeigen* zeigt, nach Stämmen sortiert, jedes Ei mit Kennzeichen, Legetag, Gewicht und Ergebnis; ein Tipp
+    Quoten je Stamm. *Eierliste anzeigen* zeigt, nach Stämmen sortiert, jedes Ei (z. B. A12) mit Legetag, Gewicht und Ergebnis; ein Tipp
     darauf ändert die Angaben.
     Solange eine Brut läuft, steht oben beim Eintragen ein Hinweis (an wichtigen Tagen gelb), ein Tipp darauf
     öffnet genau diese Brut. Mit *Brut beenden* wandert sie zu *Frühere*, mit *Brut wieder öffnen* läuft sie weiter.
@@ -153,10 +155,10 @@ Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweili
     über 60 bis 65 g, über 65 g; änderbar über *Größenklassen ändern*, gilt je Handy) und nach Alter der Eier beim
     Einlegen, für alle oder einen einzelnen Stamm. Darunter der Vergleich nach Zuchtstamm (mit Durchschnittsgewicht), nach Glucke/Brutkasten, nach
     Tierart und nach Jahr (sobald es mehrere gibt) und jede Brut einzeln.
-  - **Stämme:** Drei Zuchtstämme sind vorbereitet (*Stamm 1* bis *Stamm 3*). Über *ändern* bekommen sie Name,
+  - **Stämme:** Drei Zuchtstämme sind vorbereitet (*Stamm A* bis *Stamm C*). Über *ändern* bekommen sie Name,
     **Hahn**, Hennen (aus den Ställen antippen) und Notiz; weitere lassen sich anlegen. Gibt es schon ein oder
     zwei eigene Stämme, füllt *Auf 3 Stämme auffüllen* den Rest auf. Bei jedem Stamm stehen seine Quoten.
-- **Kasse** (Einnahmen und Ausgaben, zunächst ausgeschaltet): Einschalten unter **⚙️ → Kasse → Ein**, gilt nur für dieses
+- **Kasse** (Einnahmen und Ausgaben, zunächst ausgeschaltet): Einschalten unter **⚙️ → Was brauchst du? → Kasse → Ein**, gilt nur für dieses
   Handy. Die Einträge selbst sehen alle im Hühnerbuch, die die Kasse eingeschaltet haben.
   - **Eintragen:** Unten auf der Seite *Eintragen* steht die Karte *Kasse* mit **+ Einnahme** (Eier, Bruteier, Tiere,
     Sonstiges) und **+ Ausgabe** (Futter, Tiere, Bruteier, Zusätze & Verbrauch, Anschaffung). Ein Eintrag gilt für den oben
