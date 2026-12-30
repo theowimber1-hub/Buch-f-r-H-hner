@@ -85,6 +85,12 @@ CLAUDE.md              ← diese Datei
   Angezeigt und aufs Ei geschrieben wird Buchstabe + Nummer (`eggName()`, z. B. A12), gespeichert nur `nr`. `nrBase()`/`eg-short` kürzt 101, 102 … auf 1, 2 ….
   Schritte: `STEPS`/`stepEggs()`/`stepDone()`. Auswertung: `eggClasses()` mit `sizeClass()` (Grenzen `eggLimits()`, nur dieses
   Handy in `huehnerbuch.ansicht`) und `ageClass()` (Tage vom Legen bis Brutbeginn), nur abgeschlossene Bruten.
+  **Nachzucht (seit v12):** `tiere: { <id>: { r, w, v, n, b, s, e, h, sn, bn, en, va, d } }` = beringte Tiere (Felder: siehe `cleanTiere()`).
+  Zuordnung bewusst zum **Stamm** einer Brut, das Ei `e` ist freiwillig (welches Küken aus welchem Ei kam, weiß man meist nicht).
+  sn/bn/en/va/d sind Kopien von Stammname, Brut, Ei, Hahn und Schlupftag, damit die Herkunft Brut und Stamm überlebt. `h` = Henne in
+  `groups` (Verknüpfung liegt am Tier, weil ältere Versionen fremde Felder an Hennen verwerfen). Firestore: ein Dokument `broods/tiere
+  { tiere: true, e }`, je Tier per merge mit allen Feldern. Ältere Versionen überspringen es; stellen sie ein Backup wieder her, löschen
+  sie es (wie bei der Kasse). Oberfläche: `ringBlock()` in der Brut (nur mit geschlüpften Küken), `tierCard()` unter Stämme.
   **Kasse (seit v9):** `kasse: { <id>: { d, t, k, n, kg, p, c } }` mit t = `e` Einnahme / `a` Ausgabe, k = Kategorie-id aus `KATS`
   (ids nicht ändern), n = Anzahl (Futter: Säcke), kg = kg je Sack (ohne Säcke: gesamt, `kgTotal()`), p = Betrag in **Cent**,
   c = Kommentar. `preis: { z, s }` = Normalpreis für 10 bzw. 6 Eier in Cent (`eggPrice()`). Firestore: `broods/kasse-<jahr>
@@ -140,7 +146,7 @@ CLAUDE.md              ← diese Datei
   `MARKER`, an dem `sw.js` erkennt, dass eine Seite wirklich das Hühnerbuch ist. Wird er umbenannt,
   findet die App Papas Daten nicht mehr und der Service Worker übernimmt keine Updates.
   Bei einer Änderung des Datenformats: neuen Schlüssel einführen **und** Migration vom alten schreiben.
-- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v11`), wenn sich Dateien oder die
+- **`CACHE`-Version in `sw.js` hochzählen** (aktuell `huehnerbuch-v12`), wenn sich Dateien oder die
   `ASSETS`-Liste ändern. Neue Dateien auch in `ASSETS` eintragen.
 - **`firestore.rules` wird nicht automatisch veröffentlicht.** Nach einer Änderung den Inhalt in der
   Firebase-Konsole unter *Firestore Database → Regeln* einfügen und „Veröffentlichen“ klicken.

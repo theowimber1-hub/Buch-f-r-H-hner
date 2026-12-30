@@ -381,6 +381,7 @@ applyTheme();
   .title .mark, .pickrow .nm .mark, .lothead .mark { min-width: 24px; height: 24px; border-radius: 12px; font-size: 15px; vertical-align: 0; }
   .eggday .chip, .pickrow .eggpick { border-width: 2px; padding: 6px 8px; }
   .title .mark { align-self: center; }
+  small .mark, .hint > .mark { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: 10px; }
   .markegg { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; flex: none; width: 62px; height: 78px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #F3E3C8; border: 1px solid var(--egg-stroke); color: #2F2A20; }
   .markegg b { font: 700 21px/1 var(--serif); font-variant-numeric: tabular-nums; }
   .egghow { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
@@ -732,7 +733,7 @@ function cleanStamm(x) {
 }
 function blank() {
   return { v: 1, settings: { name: "Hühnerbuch", welcomed: false, lastBackup: null },
-           hens: [{ from: todayKey(), n: 6 }], days: {}, broods: [], sammel: {}, eier: {}, kasse: {}, preis: { z: null, s: null },
+           hens: [{ from: todayKey(), n: 6 }], days: {}, broods: [], sammel: {}, eier: {}, kasse: {}, preis: { z: null, s: null }, tiere: {},
            colors: DEFAULT_COLORS.map(c => ({ ...c })), groups: [], stamms: [] };
 }
 function normalize(s) {
@@ -746,6 +747,7 @@ function normalize(s) {
   const ei = {};
   if (s.eier && typeof s.eier === "object") for (const id in s.eier) if (s.eier[id] && typeof s.eier[id] === "object") ei[id] = cleanBrutEggs(s.eier[id]);
   s.eier = ei;
+  s.tiere = cleanTiere(s.tiere); // seit v12
   s.kasse = cleanKasse(s.kasse); s.preis = cleanPreis(s.preis); // seit v9
   const cols = Array.isArray(s.colors) ? s.colors.filter(c => c && c.id).map(cleanColor) : [];
   s.colors = cols.length ? cols : DEFAULT_COLORS.map(c => ({ ...c }));
@@ -917,6 +919,19 @@ function cleanBrutEggs(m) {
     const x = m[id];
     if (/^[a-z0-9]{1,40}$/i.test(id) && x && typeof x === "object") o[id] = { nr: intIn(x.nr, 1, 99999), s: typeof x.s === "string" && x.s ? x.s.slice(0, 40) : null,
       d: DAY_RE.test(x.d) ? x.d : null, g: gramIn(x.g), f: bit(x.f), a: bit(x.a), c: bit(x.c) };
+  }
+  return o;
+}
+// Nachzucht (seit v12): beringte Tiere aus einer Brut. r = Ring, w = Geschlecht (m/w/null), v = Verbleib (null = da, ab = abgegeben,
+// tot), n = Notiz, b = Brut, s = Stamm, e = Ei (freiwillig, oft weiß man nur den Stamm), h = Henne im Stall. sn/bn/en/va/d halten
+// Stammname, Brutname, Ei, Hahn und Schlupf fest, damit die Herkunft auch stimmt, wenn Brut oder Stamm später weg oder anders ist.
+function cleanTiere(m) {
+  const o = {}, str = (v, n) => typeof v === "string" ? v.slice(0, n) : "", ref = v => str(v, 40) || null;
+  if (m && typeof m === "object") for (const id of Object.keys(m).slice(0, 5000)) {
+    const x = m[id];
+    if (/^[a-z0-9]{1,40}$/i.test(id) && x && typeof x === "object" && str(x.r, 20).trim()) o[id] = { r: str(x.r, 20), w: x.w === "m" || x.w === "w" ? x.w : null,
+      v: x.v === "ab" || x.v === "tot" ? x.v : null, n: str(x.n, 200), b: ref(x.b), s: ref(x.s), e: ref(x.e), h: ref(x.h),
+      sn: str(x.sn, 40), bn: str(x.bn, 30), en: str(x.en, 10), va: str(x.va, 40), d: DAY_RE.test(x.d) ? x.d : null };
   }
   return o;
 }
@@ -2013,6 +2028,7 @@ function broodCard(b) {
     ${lots.length ? lots.map((l, i) => lotBlock(b, l, i)).join("") + `<div class="hint" id="lotsum" style="margin-top:8px">${lotsSum(b)}</div>`
       : `<div class="hint">Trag über „ändern“ ein, wie viele Eier eingelegt sind. Dann kannst du hier das Schieren und den Schlupf festhalten.</div>`}
     ${eggTable(b)}
+    ${ringBlock(b)}
     <div class="btnrow"><button class="btn small" data-act="brood-end" data-id="${esc(b.id)}">Brut beenden</button></div>
   </div>`;
 }
@@ -2029,6 +2045,7 @@ function broodDone(b) {
       ${lots.length > 1 ? `<div class="subhead">Nach Stamm</div>${lots.map(l => l.c == null ? `<div class="bstat"><b>${esc(lotName(l))}</b> · ${nEggs(l.e)} · Küken fehlen</div>` : quotaRow(esc(lotName(l)), "", sumLots([l]))).join("")}` : ""}` : ""}
     ${doneEggs([b]).length ? eggClasses(doneEggs([b])) : ""}
     ${eggTable(b)}
+    ${ringBlock(b)}
     ${incomplete(b) ? `<div class="hint" style="margin-top:8px">${t.ce ? "" : broodResult(b) + ". "}Für alle Quoten fehlt noch die Anzahl Eier oder Küken. ${eggList(b).length ? "Zum Nachtragen die Brut wieder öffnen." : "Über „ändern“ nachtragen."}</div>` : ""}
     <button class="linkbtn" data-act="brood-reopen" data-id="${esc(b.id)}">Brut wieder öffnen</button>
   </div>`;
@@ -2109,6 +2126,90 @@ function stammForm(st) { // st = null: neuer Zuchtstamm
     ${st ? `<button class="linkbtn" data-act="st-del" data-id="${esc(st.id)}">Zuchtstamm löschen</button>` : ""}
   </div>`;
 }
+/* ---------- Nachzucht: Küken beringen, Herkunft ---------- */
+// UI.rings = Brut mit offener Ringliste, UI.tier = offenes Formular (Tier-id oder newTier()), UI.tierNext = Vorschlag für den nächsten Ring
+const ringKey = r => r.replace(/\s+/g, "").toUpperCase();
+const tiere = f => Object.entries(S.tiere).map(([id, x]) => ({ id, ...x })).filter(f || (() => true)).sort((a, b) => (b.d || "").localeCompare(a.d || "") || a.r.localeCompare(b.r, "de", { numeric: true }));
+const newTier = (bid, sid) => `neu:${bid}:${sid}`;
+const tierStamm = t => { const st = t.s && stammById(t.s); return (st && st.name) || t.sn || "ohne Stamm"; };
+const SEX = { m: "Hahn", w: "Henne" }, WEG = { ab: "abgegeben", tot: "gestorben" };
+function nextRing(r) { // Ringe laufen fortlaufend: „27 AB 101“ → „27 AB 102“
+  const m = /^(.*?)(\d+)(\D*)$/.exec(r); if (!m) return "";
+  const n = (m[1] + String(+m[2] + 1).padStart(m[2].length, "0") + m[3]).slice(0, 20);
+  return tiere(t => ringKey(t.r) === ringKey(n)).length ? "" : n;
+}
+const hatchDay = b => addDays(b.start, broodDays(b));
+const herkunft = t => [`aus ${markOf(t.s)} ${esc(tierStamm(t))}${t.en ? `, Ei ${esc(t.en)}` : ""}`, t.va && `Hahn: ${esc(t.va)}`, t.bn && `Brut ${esc(t.bn)}`, t.d && `Schlupf ca. ${fmtD(t.d)}`].filter(Boolean).join(" · ");
+function tierForm(t, b, sid) { // t = null: neues Tier aus Brut b, Stamm sid
+  b = t ? S.broods.find(x => x.id === t.b) : b; sid = t ? t.s || "" : sid;
+  const used = new Set(tiere(x => x.e && (!t || x.id !== t.id)).map(x => x.e)), hen = t && t.h && findHen(t.h);
+  const eggs = b ? eggList(b).filter(x => x.nr && x.f === 1 && x.a === 1 && x.c === 1 && (x.s || "") === sid && !used.has(x.id)).map(x => [x.id, eggName(x.nr, x.s)]) : [];
+  if (t && t.e && !eggs.some(x => x[0] === t.e)) eggs.unshift([t.e, t.en || "?"]);
+  const sel = (id, lbl, opts, v) => `<div><label class="f" for="${id}">${lbl}</label><select id="${id}">${opts.map(([k, n]) => `<option value="${esc(k)}" ${k === (v || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>`;
+  const ds = t ? `data-id="${esc(t.id)}"` : `data-b="${esc(b.id)}" data-s="${esc(sid)}"`;
+  return `<div class="eggform">
+    <div class="egg2">
+      <div><label class="f" for="tiR">Ring</label><input type="text" id="tiR" maxlength="20" autocomplete="off" placeholder="z. B. 27 AB 101" value="${esc(t ? t.r : UI.tierNext || "")}"></div>
+      ${sel("tiW", "Geschlecht", [["", "noch offen"], ["w", "Henne"], ["m", "Hahn"]], t && t.w)}
+      ${eggs.length ? sel("tiE", "Aus Ei", [["", "unbekannt"], ...eggs], t && t.e) : ""}
+      ${t ? sel("tiV", "Verbleib", [["", "bei mir"], ["ab", "abgegeben"], ["tot", "gestorben"]], t.v) : ""}
+    </div>
+    <label class="f" for="tiN" style="margin-top:8px">Notiz</label><input type="text" id="tiN" maxlength="200" autocomplete="off" placeholder="z. B. Farbe, Käufer" value="${t ? esc(t.n) : ""}">
+    ${t ? `<div class="hint" style="margin-top:8px">${herkunft(t)}</div>` : ""}
+    <div class="btnrow"><button class="btn small" data-act="ti-close">${t ? "Abbrechen" : "Fertig"}</button><button class="btn small primary" data-act="ti-save" ${ds}>${t ? "Speichern" : "Hinzufügen"}</button></div>
+    ${!t ? "" : hen ? `<div class="hint" style="margin-top:8px">Steht als Henne im Stall „${esc(hen.g.name || "Stall")}“.</div>` : t.w === "w" && !t.v ? `<div class="subhead">In den Stall übernehmen</div>
+      ${S.groups.length > 1 ? `<select id="tiG" aria-label="Stall">${S.groups.map(g => `<option value="${esc(g.id)}">${esc(g.name || "Stall")}</option>`).join("")}</select>` : ""}
+      <button class="btn small" data-act="ti-hen" ${ds} style="margin-top:8px">Als Henne eintragen</button>` : ""}
+    ${t ? `<button class="linkbtn" data-act="ti-del" data-id="${esc(t.id)}">Ring löschen</button>` : ""}
+  </div>`;
+}
+const tierRow = (t, all) => UI.tier === t.id ? tierForm(t) : `<button class="kr" data-act="ti-edit" data-id="${esc(t.id)}">
+  <span class="nm"><b>${esc(t.r)}</b>${t.w ? ` ${SEX[t.w]}` : ""}<small>${[all && `${markOf(t.s)} ${esc(tierStamm(t))}`, all && t.d && t.d.slice(0, 4), t.en && `Ei ${esc(t.en)}`, t.v && WEG[t.v], t.h && findHen(t.h) && "im Stall", t.n && esc(t.n)].filter(Boolean).join(" · ")}</small></span><span class="hint">ändern</span></button>`;
+function ringBlock(b) { // in der Brut, sobald Küken eingetragen sind
+  const ls = lotsOf(b).filter(l => l.c > 0); if (!ls.length) return "";
+  const of = l => tiere(t => t.b === b.id && (t.s || "") === (l.s || "")), n = ls.reduce((a, l) => a + of(l).length, 0), c = ls.reduce((a, l) => a + l.c, 0), open = UI.rings === b.id;
+  return `<button class="linkbtn" data-act="ti-open" data-id="${esc(b.id)}">${open ? "Ringe schließen" : n ? `Ringe anzeigen (${n} von ${c} Küken)` : `Küken beringen (${c})`}</button>
+    ${open ? ls.map(l => { const ts = of(l), sid = l.s || "";
+      return `<div class="lot"><div class="lothead">${markOf(l.s)}<b>${esc(lotName(l))}</b><span class="hint">${ts.length} von ${l.c} beringt</span></div>
+        ${ts.map(t => tierRow(t)).join("")}
+        ${UI.tier === newTier(b.id, sid) ? tierForm(null, b, sid) : ts.length < l.c ? `<button class="btn small" data-act="ti-new" data-b="${esc(b.id)}" data-s="${esc(sid)}">+ Ring eintragen</button>` : ""}</div>`; }).join("") : ""}`;
+}
+function tierListe() {
+  const q = ringKey(UI.tierQ || ""), l = tiere(t => ringKey([t.r, tierStamm(t), t.va, t.n].join(" ")).includes(q)), max = 30;
+  return (l.slice(0, max).map(t => tierRow(t, true)).join("") || `<div class="hint" style="margin-top:8px">Kein Tier gefunden.</div>`)
+    + (l.length > max ? `<div class="hint" style="margin-top:8px">${l.length - max} weitere. Über die Suche findest du sie.</div>` : "");
+}
+function tierCard() { // unter Stämme, sobald es beringte Tiere gibt
+  const l = tiere(); if (!l.length) return "";
+  const c = w => l.filter(t => t.w === w).length, off = c(null);
+  return `<section class="card"><h2 class="sec">Nachzucht</h2>
+    <div class="hint" style="margin-bottom:8px">${l.length} ${l.length === 1 ? "Tier" : "Tiere"} beringt: ${c("w")} ${c("w") === 1 ? "Henne" : "Hennen"}, ${c("m")} ${c("m") === 1 ? "Hahn" : "Hähne"}${off ? `, ${off} noch offen` : ""}</div>
+    <input type="text" id="tiQ" autocomplete="off" aria-label="Nachzucht durchsuchen" placeholder="Ring, Stamm oder Notiz suchen" value="${esc(UI.tierQ || "")}">
+    <div id="tiList">${tierListe()}</div>
+    <button class="btn small" data-act="ti-csv" style="margin-top:12px">Nachzucht als Tabelle (Excel)</button></section>`;
+}
+function putTier(id, x) { S.tiere[id] = x; save(); Cloud.call("tiereSet", id, x); }
+function tierSave(ds) { // gibt die id zurück, null = nicht gespeichert
+  const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ""; }, old = ds.id && S.tiere[ds.id], r = val("tiR").slice(0, 20);
+  const b = S.broods.find(x => x.id === (old ? old.b : ds.b)), s = (old ? old.s : ds.s) || null, st = s && stammById(s);
+  if (ds.id ? !old : !b) { UI.tier = null; render(); toast("Dieser Eintrag wurde inzwischen gelöscht"); return null; }
+  if (!r) { toast("Bitte die Ringnummer eingeben"); document.getElementById("tiR").focus(); return null; }
+  const twin = tiere(t => t.id !== ds.id && ringKey(t.r) === ringKey(r))[0];
+  if (twin) { toast(`Ring ${twin.r} gibt es schon (${tierStamm(twin)})`); document.getElementById("tiR").focus(); return null; }
+  const e = val("tiE") || null, egg = e && b && (S.eier[b.id] || {})[e], id = ds.id || newId(), l = b && lotsOf(b).find(x => (x.s || "") === (s || ""));
+  putTier(id, { r, w: val("tiW") || null, v: val("tiV") || null, n: val("tiN").slice(0, 200), b: b ? b.id : old.b, s, e, h: old ? old.h : null,
+    sn: st ? st.name : (old && old.sn) || (l && l.n) || "", bn: b ? b.name || "Glucke" : old.bn, en: egg ? eggName(egg.nr, egg.s) : e && old && old.e === e ? old.en : "",
+    va: (old && old.va) || (st && st.hahn) || "", d: b ? hatchDay(b) : old.d });
+  const hen = old && old.h && findHen(old.h); if (hen && hen.h.nr === old.r && r !== old.r) { hen.h.nr = r; saveGroups(); }
+  return id;
+}
+function exportTiere() {
+  const q = s => `"${String(s == null ? "" : s).replace(/"/g, '""')}"`;
+  let out = ["Ring", "Geschlecht", "Verbleib", "Stamm", "Hahn", "Brut", "Ei", "Schlupf ca.", "Im Stall", "Notiz"].map(q).join(";") + "\r\n";
+  tiere().forEach(t => { const f = t.h && findHen(t.h); out += [t.r, SEX[t.w], t.v ? WEG[t.v] : "bei mir", tierStamm(t), t.va, t.bn, t.en, t.d ? fmtD(t.d) : "", f ? f.g.name || "Stall" : "", t.n].map(q).join(";") + "\r\n"; });
+  download(new File(["\ufeff" + out], `huehnerbuch-nachzucht-${todayKey()}.csv`, { type: "text/csv" }));
+  toast("Tabelle gespeichert ✓");
+}
 function brutStaemme() {
   const cards = stammList().map(st => {
     if (UI.stammEdit === st.id) return stammForm(st);
@@ -2120,7 +2221,7 @@ function brutStaemme() {
       ${st.hahn ? `<div class="hint">🐓 Hahn: <b>${esc(st.hahn)}</b></div>` : ""}
       ${hens.length ? `<div class="chips" style="margin-top:6px">${hens.map(h => `<span class="chip">${esc(henLabel(h))}</span>`).join("")}</div>` : `<div class="hint">Keine Hennen zugeordnet</div>`}
       ${st.note ? `<div class="cnote" style="margin-top:6px">${esc(st.note)}</div>` : ""}
-      <div class="hint" style="margin-top:6px">${mine.length ? `${mine.length} ${mine.length === 1 ? "Brut" : "Bruten"}${t.ce ? ` · ${t.c} Küken aus ${nEggs(t.ce).replace("Eier", "Eiern")} · befruchtet ${pctTxt(t.f, t.fe)} · Schlupf ${pctTxt(t.fc, t.cf)} der befruchteten, ${pctTxt(t.c, t.ce)} aller Eier${t.g != null ? ` · Ø ${fmtG(t.g)}` : ""}` : ""}` : "Noch keine Brut aus diesem Stamm."}</div>
+      <div class="hint" style="margin-top:6px">${mine.length ? `${mine.length} ${mine.length === 1 ? "Brut" : "Bruten"}${t.ce ? ` · ${t.c} Küken aus ${nEggs(t.ce).replace("Eier", "Eiern")} · befruchtet ${pctTxt(t.f, t.fe)} · Schlupf ${pctTxt(t.fc, t.cf)} der befruchteten, ${pctTxt(t.c, t.ce)} aller Eier${t.g != null ? ` · Ø ${fmtG(t.g)}` : ""}` : ""}` : "Noch keine Brut aus diesem Stamm."}${(n => n ? ` · ${n} beringt` : "")(tiere(x => x.s === st.id).length)}</div>
     </div>`;
   }).join("");
   return `<section class="card"><h2 class="sec">Zuchtstämme</h2>
@@ -2128,7 +2229,7 @@ function brutStaemme() {
     ${cards}
     ${UI.stammEdit === "new" ? stammForm(null) : `<button class="btn" data-act="st-new">+ Zuchtstamm anlegen</button>`}
     ${UI.stammEdit ? "" : fillStamms()}
-  </section>`;
+  </section>${tierCard()}`;
 }
 function renderBrut() {
   const fixed = ["neu", "sammeln", "frueher", "auswertung", "staemme"];
@@ -2218,6 +2319,7 @@ function henForm(h, g) {
     ${S.groups.length > 1 ? `<label class="f" for="heGroup" style="margin-top:8px">Stall</label>
       <select id="heGroup">${S.groups.map(x => `<option value="${esc(x.id)}" ${x.id === g.id ? "selected" : ""}>${esc(x.name || "Stall")}</option>`).join("")}</select>` : ""}
     ${brutOn() && stammsOfHen(h.id).length ? `<div class="hint" style="margin-top:8px">Im Zuchtstamm: ${stammsOfHen(h.id).map(x => esc(x.name)).join(", ")} – ändern unter Brut → Stämme.</div>` : ""}
+    ${brutOn() ? tiere(t => t.h === h.id).map(t => `<div class="hint" style="margin-top:8px">Nachzucht, Ring <b>${esc(t.r)}</b>, ${herkunft(t)}</div>`).join("") : ""}
     <div class="btnrow"><button class="btn small" data-act="h-cancel">Abbrechen</button><button class="btn small primary" data-act="h-save" data-id="${esc(h.id)}">Speichern</button></div>
     <button class="linkbtn" data-act="h-del" data-id="${esc(h.id)}">Henne entfernen</button>
   </div>`;
@@ -2362,6 +2464,7 @@ view.addEventListener("input", e => {
   if (el.classList.contains("lotin")) { lotInput(el, false); return; }
   if (el.classList.contains("kin")) { kasseInput(el); return; }
   if (el.id === "egNr") { const o = document.getElementById("egPrev"); if (o) o.textContent = el.value.slice(0, 5); return; }
+  if (el.id === "tiQ") { UI.tierQ = el.value; UI.tier = null; document.getElementById("tiList").innerHTML = tierListe(); return; }
   if (el.id === "stZ") { stammPreview(); return; }
   if (el.id === "nameIn") {
     S.settings.name = el.value; save(); renderHeader(); Cloud.call("name", el.value);
@@ -2389,6 +2492,7 @@ view.addEventListener("change", e => {
 view.addEventListener("focusout", e => { if (e.target.matches("input, textarea")) Cloud.call("flush"); });
 view.addEventListener("keydown", e => {
   if (e.key === "Enter" && (e.target.id === "egG" || e.target.id === "egNr")) { e.preventDefault(); const k = view.querySelector('[data-act="eg-save"]'); if (k) k.click(); }
+  if (e.key === "Enter" && (e.target.id === "tiR" || e.target.id === "tiN")) { e.preventDefault(); const k = view.querySelector('[data-act="ti-save"]'); if (k) k.click(); }
   if (e.key === "Enter" && e.target.classList.contains("lotin")) e.target.blur();
   if (e.key === "Enter" && e.target.classList.contains("kin")) { e.preventDefault(); const k = view.querySelector(`[data-act="${/^kP[zs]$/.test(e.target.id) ? "kp-save" : "k-save"}"]`); if (k) k.click(); }
   if (e.key === "Enter" && (e.target.id === "hName" || e.target.id === "hNr")) { e.preventDefault(); addHen(); }
@@ -2625,7 +2729,7 @@ document.addEventListener("click", e => {
     }
 
     // Brut
-    case "bt-pick": UI.brut = el.dataset.id; UI.step = null; UI.brutEgg = null; UI.eggTab = null; UI.limEdit = false; UI.broodEdit = null; UI.stammEdit = null; UI.eggAdd = UI.eggEdit = null; render(); window.scrollTo(0, 0); break;
+    case "bt-pick": UI.brut = el.dataset.id; UI.tier = UI.rings = null; UI.tierQ = ""; UI.step = null; UI.brutEgg = null; UI.eggTab = null; UI.limEdit = false; UI.broodEdit = null; UI.stammEdit = null; UI.eggAdd = UI.eggEdit = null; render(); window.scrollTo(0, 0); break;
     case "brood-new": UI.brut = "neu"; UI.broodEdit = null; UI.eggAdd = UI.eggEdit = null; render(); window.scrollTo(0, 0); break;
     case "brood-cancel": if (UI.brut === "neu" && !UI.broodEdit) UI.brut = brutDefault(); UI.broodEdit = null; render(); break;
     case "brood-save": case "brood-update": {
@@ -2698,7 +2802,8 @@ document.addEventListener("click", e => {
     }
     case "brood-del": {
       const b = S.broods.find(x => x.id === el.dataset.id);
-      if (!b || !confirm("Diese Brut wirklich löschen?")) break;
+      const nt = b ? tiere(t => t.b === b.id).length : 0;
+      if (!b || !confirm(`Diese Brut wirklich löschen?${nt ? `\n\n${nt === 1 ? "Das beringte Tier" : `Die ${nt} beringten Tiere`} daraus bleiben unter Stämme → Nachzucht erhalten.` : ""}`)) break;
       const back = b.end ? [] : lotsOf(b).filter(l => l.s && l.ei && stammById(l.s));
       if (!b.end) { // nummerierte Eier, außer unbefruchteten
         const by = {};
@@ -2822,6 +2927,35 @@ document.addEventListener("click", e => {
       delete m[id]; if (Object.keys(m).length) S.sammel[sid] = m; else delete S.sammel[sid];
       save(); Cloud.call("sammelDel", sid, [id]); UI.eggEdit = null; UI.eggAdd = null; render(); toast("Entfernt"); break;
     }
+
+    // Nachzucht
+    case "ti-open": UI.rings = UI.rings === el.dataset.id ? null : el.dataset.id; UI.tier = null; render(); break;
+    case "ti-new": UI.tier = newTier(el.dataset.b, el.dataset.s); UI.tierNext = ""; render(); document.getElementById("tiR").focus(); break;
+    case "ti-edit": UI.tier = el.dataset.id; render(); document.getElementById("tiR").scrollIntoView({ block: "center" }); break;
+    case "ti-close": UI.tier = null; render(); break;
+    case "ti-save": {
+      const id = tierSave(el.dataset); if (!id) break;
+      const x = S.tiere[id]; buzz();
+      if (el.dataset.id) UI.tier = null; else { // gleich das nächste Küken, solange noch welche ohne Ring da sind
+        const b = S.broods.find(y => y.id === x.b), l = lotsOf(b).find(y => (y.s || "") === (x.s || ""));
+        UI.tierNext = nextRing(x.r); if (!l || tiere(t => t.b === b.id && (t.s || "") === (x.s || "")).length >= l.c) UI.tier = null;
+      }
+      render(); toast(el.dataset.id ? "Gespeichert ✓" : `Ring ${x.r} eingetragen ✓`);
+      const f = document.getElementById("tiR"); if (f) f.focus(); break;
+    }
+    case "ti-hen": {
+      const w = document.getElementById("tiW").value, v = document.getElementById("tiV").value, sel = document.getElementById("tiG"), gid = sel && sel.value;
+      if (w !== "w" || v) { toast("In den Stall kommen nur Hennen, die bei dir sind"); break; }
+      const id = tierSave(el.dataset); if (!id) break;
+      const g = (gid && S.groups.find(x => x.id === gid)) || ensureGroup(), hen = { id: newId(), name: "", nr: S.tiere[id].r };
+      g.hens.push(hen); saveGroups(); putTier(id, { ...S.tiere[id], h: hen.id });
+      UI.tier = null; render(); toast(`In „${g.name || "Stall"}“ eingetragen ✓ Hennenzahl dort prüfen`); break;
+    }
+    case "ti-del": {
+      const x = S.tiere[el.dataset.id]; if (!x || !confirm(`Ring ${x.r} löschen?\nDie Herkunft dieses Tiers geht dabei verloren.${x.h && findHen(x.h) ? " Die Henne bleibt im Stall." : ""}`)) break;
+      delete S.tiere[el.dataset.id]; save(); Cloud.call("tiereDel", el.dataset.id); UI.tier = null; render(); toast("Gelöscht"); break;
+    }
+    case "ti-csv": exportTiere(); break;
 
     // Zuchtstämme
     case "st-new": UI.stammEdit = "new"; render(); document.getElementById("stName").focus(); break;
@@ -2953,7 +3087,7 @@ function handleShortcut() {
 // Für sync.js
 window.HB = {
   get S() { return S; }, set S(v) { S = v; },
-  save, render: refresh, toast, welcome, blank, esc, todayKey, cleanColor, cleanGroup, cleanStamm, cleanLots, cleanEggs, cleanBrutEggs, cleanKasse, cleanPreis,
+  save, render: refresh, toast, welcome, blank, esc, todayKey, cleanColor, cleanGroup, cleanStamm, cleanLots, cleanEggs, cleanBrutEggs, cleanKasse, cleanPreis, cleanTiere,
 };
 // Lädt sync.js nicht (z. B. ohne Internet direkt nach einem Update), läuft die App wie früher nur lokal.
 function noCloud() {

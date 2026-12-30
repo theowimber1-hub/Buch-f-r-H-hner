@@ -158,6 +158,11 @@ Die App zeigt im Browser oben automatisch den passenden Hinweis für den jeweili
   - **Stämme:** Drei Zuchtstämme sind vorbereitet (*Stamm A* bis *Stamm C*). Über *ändern* bekommen sie Name,
     **Hahn**, Hennen (aus den Ställen antippen) und Notiz; weitere lassen sich anlegen. Gibt es schon ein oder
     zwei eigene Stämme, füllt *Auf 3 Stämme auffüllen* den Rest auf. Bei jedem Stamm stehen seine Quoten.
+  - **Nachzucht (Ringe):** Sobald bei einer Brut geschlüpfte Küken eingetragen sind, steht dort *Küken beringen*. Je Stamm
+    trägt man die Ringnummern ein; der nächste Ring wird vorgeschlagen (27 AB 101 → 27 AB 102). Geschlecht, Ei und Notiz
+    sind freiwillig – oft weiß man nur den Stamm, nicht das Ei. Ein Tipp auf ein Tier ändert es (auch *abgegeben* oder
+    *gestorben*); eine Henne lässt sich mit *Als Henne eintragen* in den Stall übernehmen, dort steht dann ihre Herkunft.
+    Alle Tiere mit Suche und Excel-Tabelle stehen unter *Brut → Stämme → Nachzucht* und bleiben auch, wenn die Brut gelöscht wird.
 - **Kasse** (Einnahmen und Ausgaben, zunächst ausgeschaltet): Einschalten unter **⚙️ → Was brauchst du? → Kasse → Ein**, gilt nur für dieses
   Handy. Die Einträge selbst sehen alle im Hühnerbuch, die die Kasse eingeschaltet haben.
   - **Eintragen:** Unten auf der Seite *Eintragen* steht die Karte *Kasse* mit **+ Einnahme** (Eier, Bruteier, Tiere,

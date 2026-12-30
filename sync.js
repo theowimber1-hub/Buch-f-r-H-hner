@@ -26,6 +26,8 @@
 //   stalls/{stallId}/broods/kasse-{jahr} { kasse: true, jahr, e: { <id>: { d, t, k, n, kg, p, c } } }
 //   stalls/{stallId}/broods/kasse-preis  { kasse: true, preis: { z, s } }
 //                                        Einnahmen/Ausgaben und Normalpreis der Eier, auch hier ohne start.
+//   stalls/{stallId}/broods/tiere        { tiere: true, e: { <id>: { r, w, v, n, b, s, e, h, sn, bn, en, va, d } } }
+//                                        Nachzucht: beringte Tiere mit Herkunft, ebenfalls ohne start.
 //   stalls/{stallId}/invites/{token}   { by, expires }   – einmalig, 7 Tage gültig
 // Die Regeln dazu stehen in firestore.rules.
 
@@ -82,12 +84,14 @@ const eierDoc = (bid, e) => ({ einzeln: true, brut: bid, e });
 const kasseRef = j => broodRef("kasse-" + j);
 const kasseDoc = (j, e) => ({ kasse: true, jahr: j, e });
 const yearOf = d => +d.slice(0, 4);
-// Alles aus der Kasse als Liste [Dokument, Inhalt]: je Jahr eins, dazu der Normalpreis
-function kasseDocs(s) {
+const tiereRef = () => broodRef("tiere");
+// Kasse und Nachzucht als Liste [Dokument, Inhalt]: Kasse je Jahr eins, dazu Normalpreis und Tiere
+function extraDocs(s) {
   const by = {}, p = s.preis || {};
   for (const id in s.kasse || {}) { const j = yearOf(s.kasse[id].d); (by[j] = by[j] || {})[id] = s.kasse[id]; }
   const l = Object.keys(by).map(j => [kasseRef(j), kasseDoc(+j, by[j])]);
   if (p.z != null || p.s != null) l.push([kasseRef("preis"), { kasse: true, preis: p }]);
+  if (Object.keys(s.tiere || {}).length) l.push([tiereRef(), { tiere: true, e: s.tiere }]);
   return l;
 }
 const esc = HB.esc;
@@ -96,7 +100,7 @@ function randomToken() {
   const b = crypto.getRandomValues(new Uint8Array(24));
   return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-function hasLocalData(s) { return Object.keys(s.days || {}).length > 0 || (s.broods || []).length > 0 || Object.keys(s.sammel || {}).length > 0 || Object.keys(s.kasse || {}).length > 0; }
+function hasLocalData(s) { return Object.keys(s.days || {}).length > 0 || (s.broods || []).length > 0 || Object.keys(s.sammel || {}).length > 0 || Object.keys(s.kasse || {}).length > 0 || Object.keys(s.tiere || {}).length > 0; }
 function cleanDay(r) {
   const e = {};
   for (const c in (r && r.e) || {}) if (r.e[c] > 0) e[c] = r.e[c];
@@ -347,7 +351,7 @@ async function keepLocal(sid, joined) {
     for (const br of s.broods) ops.push(b => b.set(broodRef(br.id), cleanBrood(br)));
     for (const sid in s.sammel || {}) ops.push(b => b.set(sammelRef(sid), sammelDoc(sid, s.sammel[sid]), { merge: true }));
     for (const bid in s.eier || {}) ops.push(b => b.set(eierRef(bid), eierDoc(bid, s.eier[bid])));
-    for (const [ref, data] of kasseDocs(s)) ops.push(b => b.set(ref, data, { merge: true }));
+    for (const [ref, data] of extraDocs(s)) ops.push(b => b.set(ref, data, { merge: true }));
     await commitChunks(ops);
   } else {
     try { localStorage.setItem(BACKUP_KEY, JSON.stringify(s)); } catch (e) {}
@@ -398,7 +402,7 @@ async function createStall() {
   for (const br of s.broods) ops.push(bb => bb.set(broodRef(br.id), cleanBrood(br)));
   for (const sid in s.sammel || {}) ops.push(bb => bb.set(sammelRef(sid), sammelDoc(sid, s.sammel[sid])));
   for (const bid in s.eier || {}) ops.push(bb => bb.set(eierRef(bid), eierDoc(bid, s.eier[bid])));
-  for (const [ref, data] of kasseDocs(s)) ops.push(bb => bb.set(ref, data));
+  for (const [ref, data] of extraDocs(s)) ops.push(bb => bb.set(ref, data));
   await commitChunks(ops);
   return ref.id;
 }
@@ -454,11 +458,12 @@ function startListeners() {
   }, lostOrFail));
   unsubs.push(onSnapshot(collection(db, "stalls", stallId, "broods"), opt, snap => {
     const broods = [], sammel = {}, eier = {}, kasse = {};
-    let preis = null;
+    let preis = null, tiere = {};
     snap.forEach(d => {
       const x = d.data();
       if (x.sammel === true) { const m = HB.cleanEggs(x.eier); if (typeof x.stamm === "string" && Object.keys(m).length) sammel[x.stamm] = m; }
       else if (x.einzeln === true) { if (typeof x.brut === "string") eier[x.brut] = HB.cleanBrutEggs(x.e); }
+      else if (x.tiere === true) tiere = HB.cleanTiere(x.e);
       else if (x.kasse === true) {
         if (x.preis) preis = x.preis;
         // Jahr prüfen: wird ein Eintrag in ein anderes Jahr verschoben, stehen kurz beide Fassungen da
@@ -466,7 +471,7 @@ function startListeners() {
       }
       else if (DAY_RE.test(x.start)) broods.push({ id: d.id, ...cleanBrood(x) });
     });
-    S().broods = broods; S().sammel = sammel; S().eier = eier; S().kasse = kasse; S().preis = HB.cleanPreis(preis);
+    S().broods = broods; S().sammel = sammel; S().eier = eier; S().kasse = kasse; S().preis = HB.cleanPreis(preis); S().tiere = tiere;
     loaded.broods = true; done(snap);
   }, lostOrFail));
 }
@@ -556,6 +561,9 @@ const cloudImpl = {
   },
   kasseDel(id, d) { setDoc(kasseRef(yearOf(d)), kasseDoc(yearOf(d), { [id]: deleteField() }), { merge: true }).catch(fail); },
   preis(p) { setDoc(kasseRef("preis"), { kasse: true, preis: p }).catch(fail); },
+  // Nachzucht: jedes Tier einzeln mit allen Feldern
+  tiereSet(id, x) { setDoc(tiereRef(), { tiere: true, e: { [id]: x } }, { merge: true }).catch(fail); },
+  tiereDel(id) { setDoc(tiereRef(), { tiere: true, e: { [id]: deleteField() } }, { merge: true }).catch(fail); },
   // Backup wiederhergestellt: alles im Konto durch den Inhalt des Backups ersetzen
   async replaceAll() {
     const s = S();
@@ -563,14 +571,14 @@ const cloudImpl = {
       const [ds, bs] = await Promise.all([getDocs(collection(db, "stalls", stallId, "days")), getDocs(collection(db, "stalls", stallId, "broods"))]);
       const ops = [];
       ds.forEach(d => { if (!s.days[d.id]) ops.push(b => b.delete(d.ref)); });
-      const sammel = s.sammel || {}, eier = s.eier || {}, kasse = kasseDocs(s);
-      const keep = new Set([...s.broods.map(x => x.id), ...Object.keys(sammel).map(sid => "sammel-" + sid), ...Object.keys(eier).map(bid => "eier-" + bid), ...kasse.map(([ref]) => ref.id)]);
+      const sammel = s.sammel || {}, eier = s.eier || {}, extra = extraDocs(s);
+      const keep = new Set([...s.broods.map(x => x.id), ...Object.keys(sammel).map(sid => "sammel-" + sid), ...Object.keys(eier).map(bid => "eier-" + bid), ...extra.map(([ref]) => ref.id)]);
       bs.forEach(d => { if (!keep.has(d.id)) ops.push(b => b.delete(d.ref)); });
       for (const k of Object.keys(s.days)) if (DAY_RE.test(k)) { const r = cleanDay(s.days[k]); ops.push(b => b.set(dayRef(k), r)); }
       for (const br of s.broods) ops.push(b => b.set(broodRef(br.id), cleanBrood(br)));
       for (const sid in sammel) ops.push(b => b.set(sammelRef(sid), sammelDoc(sid, sammel[sid])));
       for (const bid in eier) ops.push(b => b.set(eierRef(bid), eierDoc(bid, eier[bid])));
-      for (const [ref, data] of kasse) ops.push(b => b.set(ref, data));
+      for (const [ref, data] of extra) ops.push(b => b.set(ref, data));
       ops.push(b => b.update(stallRef(), { hens: s.hens, name: s.settings.name || "Hühnerbuch", colors: s.colors, groups: s.groups, stamms: s.stamms }));
       await commitChunks(ops);
     } catch (e) { fail(e); }
